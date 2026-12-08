@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Scott Kirila | Mathematics &amp; Formal Verification</title>
+  <meta name="description" content="Scott Kirila, mathematician and data scientist in Tokyo. Papers in analytic number theory, Lean 4 formalizations, and technical notes." />
+  <link rel="canonical" href="https://scott-kirila.github.io/" />
+  <meta property="og:site_name" content="Scott Kirila" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Scott Kirila | Mathematics &amp; Formal Verification" />
+  <meta property="og:description" content="Scott Kirila, mathematician and data scientist in Tokyo. Papers in analytic number theory, Lean 4 formalizations, and technical notes." />
+  <meta property="og:url" content="https://scott-kirila.github.io/" />
+  <meta property="og:image" content="https://scott-kirila.github.io/assets/img/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Scott Kirila | Mathematics &amp; Formal Verification" />
+  <meta name="twitter:description" content="Scott Kirila, mathematician and data scientist in Tokyo. Papers in analytic number theory, Lean 4 formalizations, and technical notes." />
+  <meta name="twitter:image" content="https://scott-kirila.github.io/assets/img/og-card.png" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=2" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader/400.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader/400-italic.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader/500.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter/400.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter/500.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter/600.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono/400.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono/500.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono/600.css" crossorigin="anonymous" />
+  <script>try{if(localStorage.getItem("sk-theme")==="light")document.documentElement.setAttribute("data-theme","light");}catch(_){}</script>
+  <link rel="stylesheet" href="/assets/css/site.css?v=25" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+  <script defer src="/assets/js/hero-shader.js?v=3"></script>
+  <script defer src="/assets/js/home-thumbs.js?v=3"></script>
+  <script defer src="/assets/js/contact.js?v=9"></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <div class="site-nav-inner">
+      <a href="/" class="site-brand">Scott Kirila</a>
+      <div class="nav-links">
+        <a href="#writing">Notes &amp; Lean 4</a>
+        <a href="/blog/">Blog</a>
+        <a href="#research">Research</a>
+        <a href="#publications">Publications</a>
+        <span class="nav-socials">
+          <a href="https://github.com/scott-kirila" target="_blank" rel="noopener" class="nav-icon-link" aria-label="GitHub" data-tooltip="GitHub"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg></a>
+          <a href="https://www.linkedin.com/in/scottkirila/" target="_blank" rel="noopener" class="nav-icon-link" aria-label="LinkedIn" data-tooltip="LinkedIn"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg></a>
+          <a href="https://arxiv.org/search/math?searchtype=author&amp;query=Kirila,+S" target="_blank" rel="noopener" class="nav-icon-link" aria-label="arXiv (math.NT)" data-tooltip="arXiv (math.NT)"><svg viewBox="0 0 17.732 24.269" width="16" height="16" aria-hidden="true"><g><path d="M573.549,280.916l2.266,2.738,6.674-7.84c.353-.47.52-.717.353-1.117a1.218,1.218,0,0,0-1.061-.748h0a.953.953,0,0,0-.712.262Z" transform="translate(-566.984 -271.548)" fill="#bdb9b4"/><path d="M579.525,282.225l-10.606-10.174a1.413,1.413,0,0,0-.834-.5,1.09,1.09,0,0,0-1.027.66c-.167.4-.047.681.319,1.206l8.44,10.242h0l-6.282,7.716a1.336,1.336,0,0,0-.323,1.3,1.114,1.114,0,0,0,1.04.69A.992.992,0,0,0,571,293l8.519-7.92A1.924,1.924,0,0,0,579.525,282.225Z" transform="translate(-566.984 -271.548)" fill="#b31b1b"/><path d="M584.32,293.912l-8.525-10.275,0,0L573.53,280.9l-1.389,1.254a2.063,2.063,0,0,0,0,2.965l10.812,10.419a.925.925,0,0,0,.742.282,1.039,1.039,0,0,0,.953-.667A1.261,1.261,0,0,0,584.32,293.912Z" transform="translate(-566.984 -271.548)" fill="#bdb9b4"/></g></svg></a>
+          <a href="#contact" class="nav-icon-link" data-email-link="nav" aria-label="Email" data-tooltip="Email"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m21 7.2-8.03 5.2a1.75 1.75 0 0 1-1.94 0L3 7.2"/></svg></a>
+          <span class="nav-theme-sep" aria-hidden="true"></span>
+          <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="Switch to light theme" data-tooltip="Light theme"><svg class="icon-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="icon-moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+        </span>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero-bento">
+    <canvas id="heroShader" class="masthead-canvas" aria-hidden="true"></canvas>
+    <div class="hero-bento-inner">
+      <div class="hero-bento-grid">
+        <div class="hero-header-block">
+          <div class="hero-eyebrow"><span class="status-dot" aria-hidden="true"></span>Mathematics &amp; Formal Verification</div>
+          <h1>Scott Kirila</h1>
+        </div>
+
+        <figure class="portrait-card">
+          <img src="/assets/img/scott-tokyo.jpg" width="600" height="800" alt="Scott Kirila beneath cherry blossoms along a riverfront in Tokyo at night" />
+        </figure>
+
+        <div class="hero-copy-block">
+          <p class="hero-lead">
+            Mathematician and data scientist based in Tokyo.
+          </p>
+          <p class="hero-sub">
+            My background is in analytic number theory, particularly the value distribution, moments, and zeros of $L$-functions. Lately I’ve been using that work to explore Lean 4 formalization, formal library structure, and AI-assisted theorem proving. This site collects my papers, formalizations, and occasional notes on things I’ve wanted to understand properly.
+          </p>
+          <div class="cta-row">
+            <a href="/writing/mathematika-2020-lean4/" class="btn-pill-primary">Mathematika (2020) in Lean 4 →</a>
+            <a href="/formalizations/" class="btn-pill-secondary">Browse 25,223-line Lean 4 suite</a>
+          </div>
+        </div>
+      </div>
+
+      <section class="career-journey" aria-label="Chronological academic and career path">
+        <div class="career-journey-head">
+          <span class="career-journey-title">Path</span>
+          <span class="career-journey-span">2018 → Present</span>
+        </div>
+        <div class="career-journey-stage">
+          <svg class="career-path-svg" viewBox="0 0 860 120" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="careerPathGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="var(--ink-faint)" />
+                <stop offset="58%" stop-color="var(--accent)" />
+                <stop offset="100%" stop-color="var(--emerald)" />
+              </linearGradient>
+            </defs>
+            <path class="career-path-track" d="M 10 38 C 120 38, 120 12, 230 12 C 340 12, 340 40, 450 40 C 560 40, 560 14, 670 14" />
+            <path class="career-path-flow" d="M 10 38 C 120 38, 120 12, 230 12 C 340 12, 340 40, 450 40 C 560 40, 560 14, 670 14" />
+            <g class="career-path-chevrons"></g>
+          </svg>
+
+          <div class="career-stop" data-step="1">
+            <div class="career-node-lane">
+              <span class="career-dot" aria-hidden="true"></span>
+            </div>
+            <div class="career-stop-body">
+              <div class="career-stop-top">
+                <div class="career-stop-role">Ph.D. in Mathematics</div>
+                <span class="career-when-pill">2018</span>
+              </div>
+              <div class="career-stop-org">University of Rochester</div>
+            </div>
+          </div>
+
+          <div class="career-stop" data-step="2">
+            <div class="career-node-lane">
+              <span class="career-dot" aria-hidden="true"></span>
+            </div>
+            <div class="career-stop-body">
+              <div class="career-stop-top">
+                <div class="career-stop-role">Postdoctoral Fellow in Math</div>
+                <span class="career-when-pill">2018–2021</span>
+              </div>
+              <div class="career-stop-org">University of Exeter, UK</div>
+            </div>
+          </div>
+
+          <div class="career-stop" data-step="3">
+            <div class="career-node-lane">
+              <span class="career-dot" aria-hidden="true"></span>
+            </div>
+            <div class="career-stop-body">
+              <div class="career-stop-top">
+                <div class="career-stop-role">Data Science &amp; Analytics</div>
+                <span class="career-when-pill">Previously</span>
+              </div>
+              <div class="career-stop-org">The Parker Avery Group</div>
+            </div>
+          </div>
+
+          <div class="career-stop" data-step="4">
+            <div class="career-node-lane">
+              <span class="career-dot is-current" aria-hidden="true"></span>
+            </div>
+            <div class="career-stop-body">
+              <div class="career-stop-top">
+                <div class="career-stop-role">Data Scientist</div>
+                <span class="career-when-pill">Present, Tokyo</span>
+              </div>
+              <div class="career-stop-org">Atrae</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </header>
+
+  <main class="bento-main">
+    <div id="writing" class="bento-section-header">
+      <h2>Selected Work &amp; Writing</h2>
+      <a href="/blog/">All essays &amp; notes →</a>
+    </div>
+
+    <div class="bento-grid">
+      <article class="glow-card bento-hero-card span-12">
+        <div>
+          <div class="kicker-row">
+            <span class="soft-badge soft-badge-ok">✓ Lean v4.36.0 Verified</span>
+            <span>Technical Note &amp; 10 Modules</span>
+          </div>
+          <h3>
+            <a href="/writing/mathematika-2020-lean4/">
+              Formalizing Discrete Moments of $\zeta'(\rho)$ in Lean 4
+            </a>
+          </h3>
+          <p>
+            A complete 25,223-line Lean 4 formalization of my 2020 <em>Mathematika</em> upper bound $J_k(T) = \frac{1}{N(T)}\sum_{0 &lt; \gamma \le T} |\zeta'(\rho)|^{2k} \ll_k (\log T)^{k(k+2)}$ on RH, covering shifted moments, higher derivatives, and full proofs of all five classical analytic number theory prerequisites.
+          </p>
+          <div class="pill-row">
+            <span class="mono-pill">395 theorems</span>
+            <span class="mono-pill">25,223 lines</span>
+            <span class="mono-pill">0 sorry</span>
+            <span class="mono-pill">standard axioms</span>
+          </div>
+          <div class="card-footer-links">
+            <a href="/writing/mathematika-2020-lean4/" class="link-strong">Read technical note →</a>
+            <a href="/formalizations/?file=Kirila2020/Main.lean" class="link-muted">Kirila2020/Main.lean →</a>
+          </div>
+        </div>
+
+        <a href="/writing/mathematika-2020-lean4/" class="well-link" aria-label="Open interactive T = 10^9 zeta-derivative distribution in Mathematika (2020) note">
+          <div class="well">
+            <div class="plot-head">
+              <span>$T = 10^9$ (2.85B zeros)</span>
+              <span class="plot-head-accent">$\log|\zeta'(\rho)|$ vs. Hejhal</span>
+            </div>
+<svg viewBox="0 0 340 152" aria-label="Empirical density of log|zeta'(rho)| across 2.85 billion zeros up to T = 10^9" role="img">
+<line x1="14.0" y1="85.5" x2="326.0" y2="85.5" stroke="var(--svg-grid)" stroke-width="1"/>
+<line x1="14.0" y1="37.1" x2="326.0" y2="37.1" stroke="var(--svg-grid)" stroke-width="1"/>
+<line x1="154.4" y1="8.0" x2="154.4" y2="134.0" stroke="var(--svg-axis)" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="3 2"/>
+<rect x="14.3" y="131.9" width="7.1" height="2.1" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="22.2" y="131.4" width="7.1" height="2.6" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="30.0" y="130.6" width="7.1" height="3.4" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="37.8" y="129.7" width="7.1" height="4.3" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="45.6" y="128.5" width="7.1" height="5.5" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="53.4" y="126.9" width="7.1" height="7.1" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="61.1" y="125.0" width="7.1" height="9.0" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="68.9" y="122.5" width="7.1" height="11.5" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="76.8" y="119.5" width="7.1" height="14.5" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="84.5" y="115.8" width="7.1" height="18.2" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="92.3" y="111.2" width="7.1" height="22.8" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="100.2" y="105.8" width="7.1" height="28.2" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="107.9" y="99.6" width="7.1" height="34.4" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="115.8" y="92.7" width="7.1" height="41.3" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="123.5" y="85.2" width="7.1" height="48.8" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="131.3" y="77.8" width="7.1" height="56.2" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="139.2" y="71.0" width="7.1" height="63.0" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="146.9" y="65.6" width="7.1" height="68.4" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="154.8" y="62.3" width="7.1" height="71.7" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="162.5" y="61.7" width="7.1" height="72.3" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="170.3" y="63.9" width="7.1" height="70.1" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="178.2" y="68.9" width="7.1" height="65.1" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="186.0" y="76.1" width="7.1" height="57.9" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="193.7" y="84.7" width="7.1" height="49.3" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="201.5" y="94.0" width="7.1" height="40.0" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="209.3" y="103.0" width="7.1" height="31.0" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="217.2" y="111.1" width="7.1" height="22.9" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="225.0" y="117.9" width="7.1" height="16.1" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="232.7" y="123.3" width="7.1" height="10.7" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="240.5" y="127.4" width="7.1" height="6.6" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="248.3" y="130.2" width="7.1" height="3.8" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="256.2" y="132.0" width="7.1" height="2.0" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="264.0" y="133.1" width="7.1" height="0.9" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="271.8" y="133.6" width="7.1" height="0.4" fill="var(--svg-ref-fill)" fill-opacity="0.24" stroke="var(--svg-ref-fill)" stroke-opacity="0.46" stroke-width="0.55"/>
+<rect x="123.5" y="133.8" width="7.1" height="0.2" fill="var(--svg-bar-fill)" fill-opacity="0.30" stroke="var(--svg-bar-stroke)" stroke-opacity="0.85" stroke-width="0.75"/>
+<rect x="131.3" y="133.7" width="7.1" height="0.3" fill="var(--svg-bar-fill)" fill-opacity="0.30" stroke="var(--svg-bar-stroke)" stroke-opacity="0.85" stroke-width="0.75"/>
+<rect x="139.2" y="133.3" width="7.1" height="0.7" fill="var(--svg-bar-fill)" fill-opacity="0.30" stroke="var(--svg-bar-stroke)" stroke-opacity="0.85" stroke-width="0.75"/>
+<rect x="146.9" y="132.6" width="7.1" height="1.4" fill="var(--svg-bar-fill)" fill-opacity="0.30" stroke="var(--svg-bar-stroke)" stroke-opacity="0.85" stroke-width="0.75"/>
+<rect x="154.8" y="131.3" width="7.1" height="2.7" fill="var(--svg-bar-fill)" fill-opacity="0.30" stroke="var(--svg-bar-stroke)" stroke-opacity="0.85" stroke-width="0.75"/>
+<rect x="162.5" y="128.7" width="7.1" height="5.3" fill="var(--svg-bar-fill)" fill-opacity="0.30" stroke="var(--svg-bar-stroke)" stroke-opacity="0.85" stroke-width="0.75"/>
+<rect x="170.3" y="124.1" width="7.1" height="9.9" fill="var(--svg-bar-fill)" fill-opacity="0.30" stroke="var(--svg-bar-stroke)" stroke-opacity="0.85" stroke-width="0.75"/>
+<rect x="178.2" y="116.3" width="7.1" height="17.7" fill="var(--svg-bar-fill)" fill-opacity="0.30" stroke="var(--svg-bar-stroke)" stroke-opacity="0.85" stroke-width="0.75"/>
+<rect x="186.0" y="104.4" width="7.1" height="29.6" fill="var(--svg-bar-fill)" fill-opacity="0.30" stroke="var(--svg-bar-stroke)" stroke-opacity="0.85" stroke-width="0.75"/>
+<rect x="193.7" y="87.8" width="7.1" height="46.2" fill="var(--svg-bar-fill)" fill-opacity="0.30" stroke="var(--svg-bar-stroke)" stroke-opacity="0.85" stroke-width="0.75"/>
+<rect x="201.5" y="67.9" width="7.1" height="66.1" fill="var(--svg-bar-fill)" fill-opacity="0.30" stroke="var(--svg-bar-stroke)" stroke-opacity="0.85" stroke-width="0.75"/>
+<rect x="209.3" y="47.8" width="7.1" height="86.2" fill="var(--svg-bar-fill)" fill-opacity="0.30" stroke="var(--svg-bar-stroke)" stroke-opacity="0.85" stroke-width="0.75"/>
+<rect x="217.2" y="31.8" width="7.1" height="102.2" fill="var(--svg-bar-fill)" fill-opacity="0.30" stroke="var(--svg-bar-stroke)" stroke-opacity="0.85" stroke-width="0.75"/>
+<rect x="225.0" y="23.3" width="7.1" height="110.7" fill="var(--svg-bar-fill)" fill-opacity="0.30" stroke="var(--svg-bar-stroke)" stroke-opacity="0.85" stroke-width="0.75"/>
+<rect x="232.7" y="24.1" width="7.1" height="109.9" fill="var(--svg-bar-fill)" fill-opacity="0.30" stroke="var(--svg-bar-stroke)" stroke-opacity="0.85" stroke-width="0.75"/>
+<rect x="240.5" y="33.2" width="7.1" height="100.8" fill="var(--svg-bar-fill)" fill-opacity="0.30" stroke="var(--svg-bar-stroke)" stroke-opacity="0.85" stroke-width="0.75"/>
+<rect x="248.3" y="48.1" width="7.1" height="85.9" fill="var(--svg-bar-fill)" fill-opacity="0.30" stroke="var(--svg-bar-stroke)" stroke-opacity="0.85" stroke-width="0.75"/>
+<rect x="256.2" y="66.0" width="7.1" height="68.0" fill="var(--svg-bar-fill)" fill-opacity="0.30" stroke="var(--svg-bar-stroke)" stroke-opacity="0.85" stroke-width="0.75"/>
+<rect x="264.0" y="84.0" width="7.1" height="50.0" fill="var(--svg-bar-fill)" fill-opacity="0.30" stroke="var(--svg-bar-stroke)" stroke-opacity="0.85" stroke-width="0.75"/>
+<rect x="271.8" y="100.1" width="7.1" height="33.9" fill="var(--svg-bar-fill)" fill-opacity="0.30" stroke="var(--svg-bar-stroke)" stroke-opacity="0.85" stroke-width="0.75"/>
+<rect x="279.6" y="113.0" width="7.1" height="21.0" fill="var(--svg-bar-fill)" fill-opacity="0.30" stroke="var(--svg-bar-stroke)" stroke-opacity="0.85" stroke-width="0.75"/>
+<rect x="287.4" y="122.2" width="7.1" height="11.8" fill="var(--svg-bar-fill)" fill-opacity="0.30" stroke="var(--svg-bar-stroke)" stroke-opacity="0.85" stroke-width="0.75"/>
+<rect x="295.2" y="128.2" width="7.1" height="5.8" fill="var(--svg-bar-fill)" fill-opacity="0.30" stroke="var(--svg-bar-stroke)" stroke-opacity="0.85" stroke-width="0.75"/>
+<rect x="303.0" y="131.7" width="7.1" height="2.3" fill="var(--svg-bar-fill)" fill-opacity="0.30" stroke="var(--svg-bar-stroke)" stroke-opacity="0.85" stroke-width="0.75"/>
+<rect x="310.8" y="133.4" width="7.1" height="0.6" fill="var(--svg-bar-fill)" fill-opacity="0.30" stroke="var(--svg-bar-stroke)" stroke-opacity="0.85" stroke-width="0.75"/>
+<path d="M 14.0,134.0 L 17.1,134.0 L 20.2,134.0 L 23.4,134.0 L 26.5,134.0 L 29.6,134.0 L 32.7,134.0 L 35.8,134.0 L 39.0,134.0 L 42.1,134.0 L 45.2,134.0 L 48.3,134.0 L 51.4,134.0 L 54.6,134.0 L 57.7,134.0 L 60.8,134.0 L 63.9,134.0 L 67.0,134.0 L 70.2,134.0 L 73.3,134.0 L 76.4,134.0 L 79.5,134.0 L 82.6,134.0 L 85.8,134.0 L 88.9,134.0 L 92.0,134.0 L 95.1,134.0 L 98.2,134.0 L 101.4,134.0 L 104.5,133.9 L 107.6,133.9 L 110.7,133.9 L 113.8,133.8 L 117.0,133.8 L 120.1,133.7 L 123.2,133.6 L 126.3,133.5 L 129.4,133.4 L 132.6,133.2 L 135.7,133.0 L 138.8,132.7 L 141.9,132.4 L 145.0,132.0 L 148.2,131.5 L 151.3,130.9 L 154.4,130.2 L 157.5,129.4 L 160.6,128.4 L 163.8,127.3 L 166.9,126.0 L 170.0,124.5 L 173.1,122.8 L 176.2,120.9 L 179.4,118.8 L 182.5,116.5 L 185.6,113.9 L 188.7,111.1 L 191.8,108.0 L 195.0,104.8 L 198.1,101.4 L 201.2,97.8 L 204.3,94.1 L 207.4,90.2 L 210.6,86.4 L 213.7,82.5 L 216.8,78.7 L 219.9,75.0 L 223.0,71.5 L 226.2,68.2 L 229.3,65.2 L 232.4,62.5 L 235.5,60.2 L 238.6,58.3 L 241.8,56.9 L 244.9,55.9 L 248.0,55.5 L 251.1,55.6 L 254.2,56.2 L 257.4,57.3 L 260.5,58.9 L 263.6,61.0 L 266.7,63.4 L 269.8,66.2 L 273.0,69.4 L 276.1,72.8 L 279.2,76.4 L 282.3,80.1 L 285.4,84.0 L 288.6,87.8 L 291.7,91.7 L 294.8,95.5 L 297.9,99.1 L 301.0,102.7 L 304.2,106.0 L 307.3,109.2 L 310.4,112.1 L 313.5,114.9 L 316.6,117.4 L 319.8,119.6 L 322.9,121.7 L 326.0,123.5" fill="none" stroke="var(--svg-curve)" stroke-width="1.65" stroke-dasharray="4.5 3"/>
+<line x1="14.0" y1="134.0" x2="326.0" y2="134.0" stroke="var(--svg-axis)" stroke-width="1"/>
+<line x1="29.6" y1="134.0" x2="29.6" y2="137.0" stroke="var(--svg-axis)" stroke-width="1"/>
+<text x="29.6" y="147.5" fill="var(--svg-muted)" font-family="Inter,-apple-system,BlinkMacSystemFont,sans-serif" font-size="8.8" text-anchor="middle">−4</text>
+<line x1="92.0" y1="134.0" x2="92.0" y2="137.0" stroke="var(--svg-axis)" stroke-width="1"/>
+<text x="92.0" y="147.5" fill="var(--svg-muted)" font-family="Inter,-apple-system,BlinkMacSystemFont,sans-serif" font-size="8.8" text-anchor="middle">−2</text>
+<line x1="154.4" y1="134.0" x2="154.4" y2="137.0" stroke="var(--svg-axis)" stroke-width="1"/>
+<text x="154.4" y="147.5" fill="var(--svg-muted)" font-family="Inter,-apple-system,BlinkMacSystemFont,sans-serif" font-size="8.8" text-anchor="middle">0</text>
+<line x1="216.8" y1="134.0" x2="216.8" y2="137.0" stroke="var(--svg-axis)" stroke-width="1"/>
+<text x="216.8" y="147.5" fill="var(--svg-muted)" font-family="Inter,-apple-system,BlinkMacSystemFont,sans-serif" font-size="8.8" text-anchor="middle">2</text>
+<line x1="279.2" y1="134.0" x2="279.2" y2="137.0" stroke="var(--svg-axis)" stroke-width="1"/>
+<text x="279.2" y="147.5" fill="var(--svg-muted)" font-family="Inter,-apple-system,BlinkMacSystemFont,sans-serif" font-size="8.8" text-anchor="middle">4</text>
+</svg>
+          </div>
+          <div class="well-caption">Empirical density of $\log|\zeta'(\rho)|$ across 2.85B zeros ($T = 10^9$) vs. Hejhal’s Gaussian.</div>
+        </a>
+      </article>
+
+      <article id="blog" class="glow-card bento-card span-6">
+        <a href="/blog/kernel-bug/" class="well-link" aria-label="Read Finding a Bug in Closed-Source Shader Kernels">
+          <div class="well well-flush">
+            <img src="/assets/img/apple-silicon.jpg?v=3" width="960" height="340" alt="Overhead illustration of a modern GPU silicon die flanked by unified memory packages" />
+          </div>
+        </a>
+        <div class="kicker-row">
+          <span class="soft-badge">GPU Kernels</span>
+          <time datetime="2026-08-26">August 26, 2026</time>
+        </div>
+        <h3>
+          <a href="/blog/kernel-bug/">Finding a Bug in Closed-Source Shader Kernels</a>
+        </h3>
+        <p>
+          Tracing a diverging PyTorch MPS language-model training run on Apple Silicon down to a missing $K - k$ bounds subtraction in Apple’s closed-source Metal matrix-multiplication kernel for $K \ge 32{,}767$.
+        </p>
+        <div class="card-footer-links">
+          <a href="/blog/kernel-bug/" class="link-strong">Read essay →</a>
+        </div>
+      </article>
+
+      <article class="glow-card bento-card span-6">
+        <a href="/blog/shader-randomness-2/" class="well-link" aria-label="Preview procedural 2D gradient and Z-order shader noise">
+          <div class="well well-flush">
+            <canvas class="js-shader-thumb" width="960" height="340"></canvas>
+          </div>
+        </a>
+        <div class="kicker-row">
+          <span class="soft-badge">GLSL &amp; Noise</span>
+          <time datetime="2025-10-12">October 12, 2025</time>
+        </div>
+        <h3>
+          <a href="/blog/shader-randomness-2/">Shader Randomness: Part 2</a>
+        </h3>
+        <p>
+          Putting $\operatorname{fract}(\alpha\sin(n))$ to work in GLSL: single-precision float limits on $\alpha &lt; 2^{23}$, 1D-to-2D mappings (linear, Cantor pairing, Z-order bit interleaving), and smooth value vs. gradient noise.
+        </p>
+        <div class="card-footer-links">
+          <a href="/blog/shader-randomness-2/" class="link-strong">Read essay →</a>
+        </div>
+      </article>
+
+      <article class="glow-card bento-card span-5">
+        <a href="/blog/shader-randomness/" class="well-link" aria-label="Preview fract(10 sin n) folded-arcsine distribution">
+          <div class="well well-flush" style="padding: 10px 10px 8px;">
+            <div class="plot-head">
+              <span>$\operatorname{fract}(10\sin n)$ vs. $\operatorname{Uniform}(0, 1)$</span>
+              <span class="plot-head-curve">folded arcsine</span>
+            </div>
+<svg viewBox="0 0 420 112" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+<rect x="12.8" y="23.0" width="18.2" height="73.0" fill="var(--svg-bar-fill)" fill-opacity="0.28" stroke="var(--svg-bar-stroke)" stroke-opacity="0.82" stroke-width="0.8"/>
+<rect x="32.6" y="41.9" width="18.2" height="54.1" fill="var(--svg-bar-fill)" fill-opacity="0.28" stroke="var(--svg-bar-stroke)" stroke-opacity="0.82" stroke-width="0.8"/>
+<rect x="52.4" y="45.2" width="18.2" height="50.8" fill="var(--svg-bar-fill)" fill-opacity="0.28" stroke="var(--svg-bar-stroke)" stroke-opacity="0.82" stroke-width="0.8"/>
+<rect x="72.2" y="46.3" width="18.2" height="49.7" fill="var(--svg-bar-fill)" fill-opacity="0.28" stroke="var(--svg-bar-stroke)" stroke-opacity="0.82" stroke-width="0.8"/>
+<rect x="92.0" y="47.7" width="18.2" height="48.3" fill="var(--svg-bar-fill)" fill-opacity="0.28" stroke="var(--svg-bar-stroke)" stroke-opacity="0.82" stroke-width="0.8"/>
+<rect x="111.8" y="48.4" width="18.2" height="47.6" fill="var(--svg-bar-fill)" fill-opacity="0.28" stroke="var(--svg-bar-stroke)" stroke-opacity="0.82" stroke-width="0.8"/>
+<rect x="131.6" y="48.3" width="18.2" height="47.7" fill="var(--svg-bar-fill)" fill-opacity="0.28" stroke="var(--svg-bar-stroke)" stroke-opacity="0.82" stroke-width="0.8"/>
+<rect x="151.4" y="49.3" width="18.2" height="46.7" fill="var(--svg-bar-fill)" fill-opacity="0.28" stroke="var(--svg-bar-stroke)" stroke-opacity="0.82" stroke-width="0.8"/>
+<rect x="171.2" y="49.1" width="18.2" height="46.9" fill="var(--svg-bar-fill)" fill-opacity="0.28" stroke="var(--svg-bar-stroke)" stroke-opacity="0.82" stroke-width="0.8"/>
+<rect x="191.0" y="49.3" width="18.2" height="46.7" fill="var(--svg-bar-fill)" fill-opacity="0.28" stroke="var(--svg-bar-stroke)" stroke-opacity="0.82" stroke-width="0.8"/>
+<rect x="210.8" y="49.2" width="18.2" height="46.8" fill="var(--svg-bar-fill)" fill-opacity="0.28" stroke="var(--svg-bar-stroke)" stroke-opacity="0.82" stroke-width="0.8"/>
+<rect x="230.6" y="49.1" width="18.2" height="46.9" fill="var(--svg-bar-fill)" fill-opacity="0.28" stroke="var(--svg-bar-stroke)" stroke-opacity="0.82" stroke-width="0.8"/>
+<rect x="250.4" y="49.3" width="18.2" height="46.7" fill="var(--svg-bar-fill)" fill-opacity="0.28" stroke="var(--svg-bar-stroke)" stroke-opacity="0.82" stroke-width="0.8"/>
+<rect x="270.2" y="48.2" width="18.2" height="47.8" fill="var(--svg-bar-fill)" fill-opacity="0.28" stroke="var(--svg-bar-stroke)" stroke-opacity="0.82" stroke-width="0.8"/>
+<rect x="290.0" y="48.4" width="18.2" height="47.6" fill="var(--svg-bar-fill)" fill-opacity="0.28" stroke="var(--svg-bar-stroke)" stroke-opacity="0.82" stroke-width="0.8"/>
+<rect x="309.8" y="47.8" width="18.2" height="48.2" fill="var(--svg-bar-fill)" fill-opacity="0.28" stroke="var(--svg-bar-stroke)" stroke-opacity="0.82" stroke-width="0.8"/>
+<rect x="329.6" y="46.3" width="18.2" height="49.7" fill="var(--svg-bar-fill)" fill-opacity="0.28" stroke="var(--svg-bar-stroke)" stroke-opacity="0.82" stroke-width="0.8"/>
+<rect x="349.4" y="45.2" width="18.2" height="50.8" fill="var(--svg-bar-fill)" fill-opacity="0.28" stroke="var(--svg-bar-stroke)" stroke-opacity="0.82" stroke-width="0.8"/>
+<rect x="369.2" y="42.0" width="18.2" height="54.0" fill="var(--svg-bar-fill)" fill-opacity="0.28" stroke="var(--svg-bar-stroke)" stroke-opacity="0.82" stroke-width="0.8"/>
+<rect x="389.0" y="22.9" width="18.2" height="73.1" fill="var(--svg-bar-fill)" fill-opacity="0.28" stroke="var(--svg-bar-stroke)" stroke-opacity="0.82" stroke-width="0.8"/>
+<line x1="12.0" y1="44.8" x2="408.0" y2="44.8" stroke="var(--svg-curve)" stroke-width="1.5" stroke-dasharray="4 3"/>
+<path d="M 21.9,22.9 L 41.7,42.0 L 61.5,45.1 L 81.3,46.6 L 101.1,47.6 L 120.9,48.2 L 140.7,48.7 L 160.5,49.0 L 180.3,49.1 L 200.1,49.2 L 219.9,49.2 L 239.7,49.1 L 259.5,49.0 L 279.3,48.7 L 299.1,48.2 L 318.9,47.6 L 338.7,46.6 L 358.5,45.1 L 378.3,42.0 L 398.1,22.9" fill="none" stroke="var(--svg-exact)" stroke-width="1.45" stroke-opacity="0.86"/>
+<line x1="12.0" y1="96.0" x2="408.0" y2="96.0" stroke="var(--svg-axis)" stroke-width="1"/>
+<line x1="12.0" y1="96.0" x2="12.0" y2="99.0" stroke="var(--svg-axis)" stroke-width="1"/>
+<text x="12.0" y="109.0" fill="var(--svg-muted)" font-family="Inter,-apple-system,BlinkMacSystemFont,sans-serif" font-size="8.8" text-anchor="middle">0.0</text>
+<line x1="210.0" y1="96.0" x2="210.0" y2="99.0" stroke="var(--svg-axis)" stroke-width="1"/>
+<text x="210.0" y="109.0" fill="var(--svg-muted)" font-family="Inter,-apple-system,BlinkMacSystemFont,sans-serif" font-size="8.8" text-anchor="middle">0.5</text>
+<line x1="408.0" y1="96.0" x2="408.0" y2="99.0" stroke="var(--svg-axis)" stroke-width="1"/>
+<text x="408.0" y="109.0" fill="var(--svg-muted)" font-family="Inter,-apple-system,BlinkMacSystemFont,sans-serif" font-size="8.8" text-anchor="middle">1.0</text>
+</svg>
+          </div>
+        </a>
+        <div class="kicker-row">
+          <span class="soft-badge">Theory</span>
+          <time datetime="2025-09-24">September 24, 2025</time>
+        </div>
+        <h3>
+          <a href="/blog/shader-randomness/">Shader Randomness: Part 1</a>
+        </h3>
+        <p>
+          Why does the ubiquitous ShaderToy one-liner $\operatorname{fract}(\alpha\sin(n))$ look uniform? A proof via Weyl equidistribution modulo $1$, the arcsine distribution, and improper Riemann sums as $\alpha \to \infty$.
+        </p>
+        <div class="card-footer-links">
+          <a href="/blog/shader-randomness/" class="link-strong">Read essay →</a>
+        </div>
+      </article>
+
+      <article id="research" class="glow-card bento-card span-7">
+        <div class="kicker-row">
+          <span class="soft-badge">Current Research</span>
+          <span>Preprints &amp; Lean tools in preparation</span>
+        </div>
+        <h3>What I’m exploring next</h3>
+        <div class="thread-list">
+          <div class="thread-row">
+            <strong>Long-Range Proof Exploration</strong>
+            <span>Studying how language models search for multi-step formal proofs in Lean 4 when an argument spans hundreds of lines of complex analysis or number theory rather than a short competition identity.</span>
+          </div>
+          <div class="thread-row">
+            <strong>Readability vs. Proof Compression</strong>
+            <span>Examining why making Lean proofs shorter on the page often makes their internal logical state harder for both humans and models to follow and reuse.</span>
+          </div>
+          <div class="thread-row">
+            <strong>$L$-Functions and Moments in Lean 4</strong>
+            <span>Formalizing classical and modern arguments around $\zeta(s)$ and $L$-functions in Lean 4, including the background analytic machinery that paper proofs usually cite in a sentence.</span>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div id="publications" class="bento-section-header">
+      <h2>Publications</h2>
+      <div class="bento-section-links">
+        <a href="https://arxiv.org/search/math?searchtype=author&amp;query=Kirila,+S" target="_blank" rel="noopener"><svg viewBox="0 0 17.732 24.269" width="13" height="13" aria-hidden="true"><g><path d="M573.549,280.916l2.266,2.738,6.674-7.84c.353-.47.52-.717.353-1.117a1.218,1.218,0,0,0-1.061-.748h0a.953.953,0,0,0-.712.262Z" transform="translate(-566.984 -271.548)" fill="#bdb9b4"/><path d="M579.525,282.225l-10.606-10.174a1.413,1.413,0,0,0-.834-.5,1.09,1.09,0,0,0-1.027.66c-.167.4-.047.681.319,1.206l8.44,10.242h0l-6.282,7.716a1.336,1.336,0,0,0-.323,1.3,1.114,1.114,0,0,0,1.04.69A.992.992,0,0,0,571,293l8.519-7.92A1.924,1.924,0,0,0,579.525,282.225Z" transform="translate(-566.984 -271.548)" fill="#b31b1b"/><path d="M584.32,293.912l-8.525-10.275,0,0L573.53,280.9l-1.389,1.254a2.063,2.063,0,0,0,0,2.965l10.812,10.419a.925.925,0,0,0,.742.282,1.039,1.039,0,0,0,.953-.667A1.261,1.261,0,0,0,584.32,293.912Z" transform="translate(-566.984 -271.548)" fill="#bdb9b4"/></g></svg><span>arXiv ↗</span></a>
+        <a href="https://scholar.google.com/citations?user=3XRdCGQAAAAJ&amp;hl=en" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M12 3 1 9l11 6 9-4.91V17h2V9L12 3zm0 13.73L5 12.9v3.6c0 2.04 3.13 3.5 7 3.5s7-1.46 7-3.5v-3.6l-7 3.83z"/></svg><span>Google Scholar ↗</span></a>
+        <a href="https://orcid.org/0000-0003-4379-1458" target="_blank" rel="noopener"><svg viewBox="0 0 256 256" width="13" height="13" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M128 0C57.3 0 0 57.3 0 128s57.3 128 128 128 128-57.3 128-128S198.7 0 128 0zM86.3 186.2H70.9V79.1h15.4v107.1zM78.6 67.3c-5.7 0-10.1-4.5-10.1-10.1 0-5.6 4.4-10.1 10.1-10.1s10.1 4.5 10.1 10.1c0 5.6-4.4 10.1-10.1 10.1zm122.1 65.5c0 33.7-22.4 53.4-56.8 53.4h-36.7V79.1h36.7c34.9 0 56.8 19.7 56.8 53.7zm-15.7 0c0-25.2-15.7-39.6-41.7-39.6h-20.7v79.2h20.7c26.2 0 41.7-14.5 41.7-39.6z"/></svg><span>ORCID ↗</span></a>
+      </div>
+    </div>
+
+    <div class="pub-card-list">
+      <div class="pub-bento-row">
+        <div class="pub-yr">2025</div>
+        <div>
+          <div class="pub-bento-title">A central limit theorem for linear combinations of logarithms of Dirichlet $L$-functions sampled at the zeros of the zeta function</div>
+          <div class="pub-bento-sub">Fatma Çiçek, Steven M. Gonek, and <strong>Scott J. Kirila</strong> — <em>The Ramanujan Journal</em>, Vol. 67, Issue 2, Art. 31</div>
+          <p class="pub-bento-summary">Joint Gaussian central limit theorem extending Selberg’s theorem to linear combinations of $\log L(\tfrac{1}{2} + i\gamma, \chi)$ sampled discretely at the nontrivial ordinates of $\zeta(s)$.</p>
+        </div>
+        <div class="pub-actions">
+          <a href="https://doi.org/10.1007/s11139-025-01079-6" target="_blank" rel="noopener" class="mini-pill">DOI ↗</a>
+          <a href="https://arxiv.org/abs/2504.08322" target="_blank" rel="noopener" class="mini-pill">arXiv ↗</a>
+        </div>
+      </div>
+
+      <div class="pub-bento-row">
+        <div class="pub-yr">2025</div>
+        <div>
+          <div class="pub-bento-title">Fractal Dimension, Approximation and Data Sets</div>
+          <div class="pub-bento-sub">L. Betti, I. Chio, J. Fleischman, A. Iosevich, F. Iulianelli, <strong>S. Kirila</strong>, et al. — <em>Combinatorial and Additive Number Theory VI</em>, Springer, Vol. 464</div>
+          <p class="pub-bento-summary">Applies discrete energy methods from geometric measure theory and harmonic analysis to Minkowski dimension and low-dimensional approximation in large point-cloud datasets.</p>
+        </div>
+        <div class="pub-actions">
+          <a href="https://doi.org/10.1007/978-3-031-65064-2_3" target="_blank" rel="noopener" class="mini-pill">Springer ↗</a>
+          <a href="https://arxiv.org/abs/2209.12079" target="_blank" rel="noopener" class="mini-pill">arXiv ↗</a>
+        </div>
+      </div>
+
+      <div class="pub-bento-row">
+        <div class="pub-yr">2021</div>
+        <div>
+          <div class="pub-bento-title">Combinations of $L$-functions and their non-coincident zeros for $\operatorname{Re}(s) &gt; 1$</div>
+          <div class="pub-bento-sub"><strong>Scott Kirila</strong> — <em>Journal of Number Theory</em>, Vol. 219, pp. 162–171</div>
+          <p class="pub-bento-summary">Shows that two generic algebraic combinations of Euler products from Righetti’s class have infinitely many non-coincident zeros in $\operatorname{Re}(s) &gt; 1$, building on Booker–Thorne and Righetti.</p>
+        </div>
+        <div class="pub-actions">
+          <a href="https://doi.org/10.1016/j.jnt.2020.09.011" target="_blank" rel="noopener" class="mini-pill">DOI ↗</a>
+          <a href="https://arxiv.org/abs/2005.00941" target="_blank" rel="noopener" class="mini-pill">arXiv ↗</a>
+        </div>
+      </div>
+
+      <div class="pub-bento-row">
+        <div class="pub-yr">2020</div>
+        <div>
+          <div class="pub-bento-title">An upper bound for discrete moments of the derivative of the Riemann zeta-function</div>
+          <div class="pub-bento-sub"><strong>Scott Kirila</strong> — <em>Mathematika</em>, Vol. 66, Issue 2, pp. 475–497</div>
+          <p class="pub-bento-summary">Proves on RH that $J_k(T) \ll_k (\log T)^{k(k+2)}$ for any real $k &gt; 0$, removing the $+\varepsilon$ exponent loss and matching the order of magnitude conjectured by Gonek and Hejhal.</p>
+        </div>
+        <div class="pub-actions">
+          <a href="https://doi.org/10.1112/mtk.12008" target="_blank" rel="noopener" class="mini-pill">DOI ↗</a>
+          <a href="https://arxiv.org/abs/1804.08826" target="_blank" rel="noopener" class="mini-pill">arXiv ↗</a>
+          <a href="/writing/mathematika-2020-lean4/" class="mini-pill mini-pill-accent">Lean 4 →</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="contact" class="site-footer">
+    <div class="site-footer-inner">
+      <span>© Scott Kirila, Tokyo, Japan</span>
+      <div class="footer-links">
+        <a href="/formalizations/">Lean 4 Source</a>
+        <a href="/blog/">Blog</a>
+        <a href="#contact" data-email-link="reveal" class="footer-icon-link"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m21 7.2-8.03 5.2a1.75 1.75 0 0 1-1.94 0L3 7.2"/></svg><span class="js-email-label">Email</span></a>
+        <a href="https://arxiv.org/search/math?searchtype=author&amp;query=Kirila,+S" target="_blank" rel="noopener" class="footer-icon-link"><svg viewBox="0 0 17.732 24.269" width="13" height="13" aria-hidden="true"><g><path d="M573.549,280.916l2.266,2.738,6.674-7.84c.353-.47.52-.717.353-1.117a1.218,1.218,0,0,0-1.061-.748h0a.953.953,0,0,0-.712.262Z" transform="translate(-566.984 -271.548)" fill="#bdb9b4"/><path d="M579.525,282.225l-10.606-10.174a1.413,1.413,0,0,0-.834-.5,1.09,1.09,0,0,0-1.027.66c-.167.4-.047.681.319,1.206l8.44,10.242h0l-6.282,7.716a1.336,1.336,0,0,0-.323,1.3,1.114,1.114,0,0,0,1.04.69A.992.992,0,0,0,571,293l8.519-7.92A1.924,1.924,0,0,0,579.525,282.225Z" transform="translate(-566.984 -271.548)" fill="#b31b1b"/><path d="M584.32,293.912l-8.525-10.275,0,0L573.53,280.9l-1.389,1.254a2.063,2.063,0,0,0,0,2.965l10.812,10.419a.925.925,0,0,0,.742.282,1.039,1.039,0,0,0,.953-.667A1.261,1.261,0,0,0,584.32,293.912Z" transform="translate(-566.984 -271.548)" fill="#bdb9b4"/></g></svg><span>arXiv</span></a>
+        <a href="https://scholar.google.com/citations?user=3XRdCGQAAAAJ&amp;hl=en" target="_blank" rel="noopener" class="footer-icon-link"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M12 3 1 9l11 6 9-4.91V17h2V9L12 3zm0 13.73L5 12.9v3.6c0 2.04 3.13 3.5 7 3.5s7-1.46 7-3.5v-3.6l-7 3.83z"/></svg><span>Scholar</span></a>
+        <a href="https://orcid.org/0000-0003-4379-1458" target="_blank" rel="noopener" class="footer-icon-link"><svg viewBox="0 0 256 256" width="13" height="13" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M128 0C57.3 0 0 57.3 0 128s57.3 128 128 128 128-57.3 128-128S198.7 0 128 0zM86.3 186.2H70.9V79.1h15.4v107.1zM78.6 67.3c-5.7 0-10.1-4.5-10.1-10.1 0-5.6 4.4-10.1 10.1-10.1s10.1 4.5 10.1 10.1c0 5.6-4.4 10.1-10.1 10.1zm122.1 65.5c0 33.7-22.4 53.4-56.8 53.4h-36.7V79.1h36.7c34.9 0 56.8 19.7 56.8 53.7zm-15.7 0c0-25.2-15.7-39.6-41.7-39.6h-20.7v79.2h20.7c26.2 0 41.7-14.5 41.7-39.6z"/></svg><span>ORCID</span></a>
+        <a href="https://github.com/scott-kirila" target="_blank" rel="noopener" class="footer-icon-link"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg><span>GitHub</span></a>
+        <a href="https://www.linkedin.com/in/scottkirila/" target="_blank" rel="noopener" class="footer-icon-link"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg><span>LinkedIn</span></a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

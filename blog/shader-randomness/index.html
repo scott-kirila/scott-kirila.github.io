@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shader Randomness: Part 1 | Scott Kirila</title>
+  <meta name="description" content="A mathematical proof of why the classic ShaderToy PRNG fract(alpha * sin(n)) converges in distribution to Uniform(0, 1) as alpha tends to infinity, using Weyl equidistribution and the arcsine density." />
+  <link rel="canonical" href="https://scott-kirila.github.io/blog/shader-randomness/" />
+  <meta property="og:site_name" content="Scott Kirila" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Shader Randomness: Part 1 | Scott Kirila" />
+  <meta property="og:description" content="A mathematical proof of why the classic ShaderToy PRNG fract(alpha * sin(n)) converges in distribution to Uniform(0, 1) as alpha tends to infinity, using Weyl equidistribution and the arcsine density." />
+  <meta property="og:url" content="https://scott-kirila.github.io/blog/shader-randomness/" />
+  <meta property="og:image" content="https://scott-kirila.github.io/assets/img/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Shader Randomness: Part 1 | Scott Kirila" />
+  <meta name="twitter:description" content="A mathematical proof of why the classic ShaderToy PRNG fract(alpha * sin(n)) converges in distribution to Uniform(0, 1) as alpha tends to infinity, using Weyl equidistribution and the arcsine density." />
+  <meta name="twitter:image" content="https://scott-kirila.github.io/assets/img/og-card.png" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=2" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader/400.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader/400-italic.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader/500.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader/500-italic.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter/400.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter/500.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter/600.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono/400.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono/500.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono/600.css" crossorigin="anonymous" />
+  <script>try{if(localStorage.getItem("sk-theme")==="light")document.documentElement.setAttribute("data-theme","light");}catch(_){}</script>
+  <link rel="stylesheet" href="/assets/css/site.css?v=20" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+  <script defer src="/assets/js/hero-shader.js?v=3"></script>
+  <script defer src="/assets/js/contact.js?v=9"></script>
+  <script defer src="/assets/js/shader-part1-widgets.js?v=4"></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <div class="site-nav-inner">
+      <a href="/" class="site-brand">Scott Kirila</a>
+      <div class="nav-links">
+        <a href="/#writing">Notes &amp; Lean 4</a>
+        <a href="/blog/" class="active">Blog</a>
+        <a href="/#research">Research</a>
+        <a href="/#publications">Publications</a>
+        <span class="nav-socials">
+          <a href="https://github.com/scott-kirila" target="_blank" rel="noopener" class="nav-icon-link" aria-label="GitHub" data-tooltip="GitHub"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg></a>
+          <a href="https://www.linkedin.com/in/scottkirila/" target="_blank" rel="noopener" class="nav-icon-link" aria-label="LinkedIn" data-tooltip="LinkedIn"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg></a>
+          <a href="https://arxiv.org/search/math?searchtype=author&amp;query=Kirila,+S" target="_blank" rel="noopener" class="nav-icon-link" aria-label="arXiv (math.NT)" data-tooltip="arXiv (math.NT)"><svg viewBox="0 0 17.732 24.269" width="16" height="16" aria-hidden="true"><g><path d="M573.549,280.916l2.266,2.738,6.674-7.84c.353-.47.52-.717.353-1.117a1.218,1.218,0,0,0-1.061-.748h0a.953.953,0,0,0-.712.262Z" transform="translate(-566.984 -271.548)" fill="#bdb9b4"/><path d="M579.525,282.225l-10.606-10.174a1.413,1.413,0,0,0-.834-.5,1.09,1.09,0,0,0-1.027.66c-.167.4-.047.681.319,1.206l8.44,10.242h0l-6.282,7.716a1.336,1.336,0,0,0-.323,1.3,1.114,1.114,0,0,0,1.04.69A.992.992,0,0,0,571,293l8.519-7.92A1.924,1.924,0,0,0,579.525,282.225Z" transform="translate(-566.984 -271.548)" fill="#b31b1b"/><path d="M584.32,293.912l-8.525-10.275,0,0L573.53,280.9l-1.389,1.254a2.063,2.063,0,0,0,0,2.965l10.812,10.419a.925.925,0,0,0,.742.282,1.039,1.039,0,0,0,.953-.667A1.261,1.261,0,0,0,584.32,293.912Z" transform="translate(-566.984 -271.548)" fill="#bdb9b4"/></g></svg></a>
+          <a href="#contact" class="nav-icon-link" data-email-link="nav" aria-label="Email" data-tooltip="Email"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m21 7-8.03 5.35a1.75 1.75 0 0 1-1.94 0L3 7"/></svg></a>
+          <span class="nav-theme-sep" aria-hidden="true"></span>
+          <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="Switch to light theme" data-tooltip="Light theme"><svg class="icon-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="icon-moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+        </span>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-hero-band">
+    <canvas id="heroShader" class="masthead-canvas" aria-hidden="true"></canvas>
+    <div class="page-hero-inner page-hero-blog">
+      <header class="distill-header">
+        <div class="kicker-row" style="justify-content:flex-start; margin-bottom:14px;">
+          <a href="/blog/" class="soft-badge" style="border-bottom:1px solid var(--border);">Blog</a>
+          <span>Theory</span>
+        </div>
+        <h1>Shader Randomness: Part 1</h1>
+        <div class="distill-byline">
+          <div>
+            <div class="byline-label">Author</div>
+            <div class="byline-val">
+              <ul class="byline-list">
+                <li><a href="/">Scott Kirila</a></li>
+              </ul>
+            </div>
+          </div>
+          <div>
+            <div class="byline-label">Published</div>
+            <div class="byline-val">
+              <ul class="byline-list">
+                <li><time datetime="2025-09-24">September 24, 2025</time></li>
+              </ul>
+            </div>
+          </div>
+          <div>
+            <div class="byline-label">Category</div>
+            <div class="byline-val">
+              <ul class="byline-list">
+                <li>Theory</li>
+              </ul>
+            </div>
+          </div>
+        <div>
+          <div class="byline-label">Series</div>
+          <div class="byline-val">
+            <ul class="byline-list">
+              <li>Part 1 of 2</li>
+              <li class="byline-sub"><a href="/blog/shader-randomness-2/">Read Part 2 →</a></li>
+            </ul>
+          </div>
+        </div>
+        </div>
+      </header>
+    </div>
+  </div>
+
+  <main class="container-blog page-body-after-hero">
+
+    <article class="distill-body">
+      <p>
+        Today, I want to use this space for a brief exploration of randomness in graphics shaders, the code that governs how pixels are drawn to the screen in video games. Through randomness, we can breathe fresh life into otherwise repetitive procedures, using it to handle parts of phenomena too complex or unwieldy to model directly, such as fog, movement in complex particle systems, and so on.
+      </p>
+
+      <p>
+        Most programming languages, such as C++ and Python (but surprisingly not Rust, at least not <a href="https://doc.rust-lang.org/std/random/index.html" target="_blank" rel="noopener">yet</a>), include pseudo-random number generators (PRNGs) in their standard libraries, but these are executed on the CPU. Our shaders, however, run on the GPU, and passing data between the CPU and GPU frequently is expensive. Moreover, while game engines such as Unreal Engine include built-in random noise functions, the underlying shader APIs — HLSL (DirectX), GLSL (OpenGL), and MLS (Metal) — do not. There are a multitude of PRNGs one could port to fill this gap, but people (at least on <a href="https://www.shadertoy.com/" target="_blank" rel="noopener">ShaderToy</a>) have gravitated toward one particular style of PRNG, presumably because of its ease of implementation:
+      </p>
+
+      $$f(n)=\operatorname{fract}(\alpha\sin(n)),$$
+
+      <p>
+        where $\alpha$ is some large floating point number, and $\operatorname{fract}$ denotes the fractional part (i.e., modulo 1) of its argument. While this function is certainly popular for producing one-dimensional randomness (and can be used to cover <a href="https://thebookofshaders.com/10/" target="_blank" rel="noopener">2D-space</a> as well), I have yet to see an explanation of <em>why</em> it produces seemingly random values.
+      </p>
+
+      <p>
+        Consider the case where $\alpha=10$, pictured below. Clearly, it's slightly biased toward values at either end, near $0$ or $1$. Typically, when we think about "randomness" without further qualification, what we're really thinking of is a uniform distribution — that is, one where all values have an equal likelihood of occurring.
+      </p>
+
+      <div class="widget-box" id="prngHistWidget">
+        <div class="widget-bar widget-bar-top">
+          <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center; font-size:0.8rem; color:var(--ink-body);">
+            <span style="display:inline-flex; align-items:center; gap:6px;">
+              <span style="display:inline-block; width:12px; height:10px; background:var(--accent-soft); border:1px solid var(--svg-bar-stroke); border-radius:2px;"></span>
+              Empirical $f(n)$
+            </span>
+            <span style="display:inline-flex; align-items:center; gap:6px;">
+              <span style="display:inline-block; width:15px; height:0; border-top:1.6px solid var(--svg-exact);"></span>
+              Folded arcsine
+            </span>
+            <span style="display:inline-flex; align-items:center; gap:6px;">
+              <span style="display:inline-block; width:15px; height:0; border-top:1.8px dashed var(--svg-curve);"></span>
+              $\operatorname{Uniform}(0, 1)$
+            </span>
+          </div>
+        </div>
+        <div class="widget-bar">
+          <div class="widget-controls">
+            <label class="widget-label" for="p1AlphaRange">
+              <span>$\alpha$:</span>
+              <input id="p1AlphaRange" class="widget-range" style="width:110px;" type="range" min="0" max="4" step="0.01" value="1" />
+              <span id="p1AlphaVal" class="widget-val">10</span>
+            </label>
+          </div>
+          <div class="ctrl-group">
+            <span class="ctrl-tag">Presets</span>
+            <div class="seg-group" id="p1AlphaPills">
+              <button type="button" class="seg-btn" data-alpha="2">2</button>
+              <button type="button" class="seg-btn active" data-alpha="10">10</button>
+              <button type="button" class="seg-btn" data-alpha="50">50</button>
+              <button type="button" class="seg-btn" data-alpha="250">250</button>
+              <button type="button" class="seg-btn" data-alpha="1000">1000</button>
+              <button type="button" class="seg-btn" data-alpha="10000">$10^4$</button>
+            </div>
+          </div>
+        </div>
+        <div id="p1Stats" class="plot-stats">
+          <span data-p1-main></span>
+          <span data-p1-dev class="plot-stats-muted"></span>
+        </div>
+        <svg id="p1HistSvg" viewBox="0 0 680 210" style="width:100%; height:auto; display:block;"></svg>
+        <div class="plot-xlabel">$f(n) = \operatorname{fract}(\alpha \sin n)$</div>
+      </div>
+
+      <p>
+        However, observe what happens if we take $\alpha = 1000$ instead. While values at either end are still slightly favored over others, the effect is far less pronounced than in the previous case. In fact, this trend continues as we take $\alpha$ larger and larger, suggesting that it converges to a uniform distribution in the limit $\alpha \to \infty$. In the following sections, we present a proof of this statement. However, first assume that $\alpha$ is a large natural number, say $\alpha=N$, to keep the discussion focused on the key ideas.
+      </p>
+
+      <h2 id="first-approximation-random-variable">A First Approximation by Random Variable</h2>
+
+      <p>
+        <em>Fair warning: the remainder of this post dives deep into mathematics and theory. I’ll link to key theorems and resources along the way, but readers with a solid background in Advanced Calculus will get the most out of it.</em>
+      </p>
+
+      <p>
+        My background is in analytic number theory, basically the study of the integers and related number systems using “analytical” tools such as calculus (real &amp; complex analysis, technically), probability, etc. Thanks to that, the presence of $\sin(n)$ in the definition of $f(n)$ immediately jumps out at me. Why? Well, there are <a href="https://math.stackexchange.com/questions/299124/is-sinx-necessarily-irrational-where-x-is-rational" target="_blank" rel="noopener">other reasons</a>, but the most relevant is that it's a periodic function with period $2\pi$, and its argument can be written $2\pi (n / 2\pi)$. Now, a well-known theorem (within the mathematical community, at least) called the <a href="https://en.wikipedia.org/wiki/Equidistribution_theorem" target="_blank" rel="noopener">Equidistribution Theorem</a> implies that $n/2\pi \bmod 1$ distributes uniformly (in a limiting sense that's named... you guessed it, <em>equidistribution</em>) on the interval $[0, 1]$. Equidistribution is one particular variety of <a href="https://en.wikipedia.org/wiki/Convergence_of_random_variables#Convergence_in_distribution" target="_blank" rel="noopener">convergence in distribution</a>, so we can apply the <a href="https://en.wikipedia.org/wiki/Continuous_mapping_theorem" target="_blank" rel="noopener">continuous mapping theorem</a> to see that $f(n)$, itself, is distributed like
+      </p>
+
+      $$f_X:=\operatorname{fract}(N\sin(2\pi X)),$$
+
+      <p>
+        where $X$ is a random variable uniformly distributed on $[0, 1]$.
+      </p>
+
+      <p>
+        Okay, so far so good. Does it feel like we've made any progress? No?? Well, fortunately, we now have the advantage of working with a random variable, which will be a great deal easier to work with than the unbounded set of natural numbers.
+      </p>
+
+      <h2 id="what-does-uniform-even-mean">What Does “Uniform” Even Mean?</h2>
+
+      <p>
+        Before proceeding, we should clarify exactly what it means to be "distributed uniformly." As mentioned earlier, a uniform distribution assigns equal probability to each value. In practice, this means that, for a real-valued random variable $Y$, it is uniformly distributed on $[0,1]$ if (and only if)
+      </p>
+
+      $$\mathbb{P}(a \le Y\le b) = b-a$$
+
+      <p>
+        for any $a$ and $b$ satisfying $0\le a \le b \le 1$; that is, the <em>probability</em> (which is what $\mathbb{P}$ denotes) that $Y$ takes values in the interval $[a, b]$ is precisely the length of the interval, $b-a$. Since we know that $f$ follows the same distribution as $f_X$, we are led to consider the probability $\mathbb{P}(a\le f_X \le b)$. The key to analyzing this expression is the observation that
+      </p>
+
+      $$\mathbb{P}(a \le f_X \le b) = \sum_{n=-N}^{N-1} \mathbb{P}\big(n + a \le N \sin(2\pi X) \le n + b\big),$$
+
+      <p>
+        due to the behavior of $\operatorname{fract}$; as an aside, our initial choice of $\alpha=N$ was precisely to simplify this decomposition. The astute reader may recognize that $N\sin(2\pi X)$ follows the <a href="https://en.wikipedia.org/wiki/Arcsine_distribution#Related_distributions" target="_blank" rel="noopener">arcsine distribution</a> on the interval $[-N,N]$, since $\sin(2\pi X)$ is distributed like $\operatorname{Arcsine}(-1,1)$ and is scaled by a factor of $N$. This knowledge allows us to express the right-hand side above via the corresponding <a href="https://en.wikipedia.org/wiki/Arcsine_distribution#Generalization" target="_blank" rel="noopener">probability density function</a>, since
+      </p>
+
+      $$\mathbb{P}\big(n + a < N \sin(2\pi X) \le n + b\big) = \frac{1}{\pi} \int_{n+a}^{n+b} \frac{dx}{\sqrt{N^2-x^2}}.$$
+
+      <p>
+        After the change of variables $x \mapsto x + n$, we find that
+      </p>
+
+      $$\mathbb{P}(a \le f_X \le b) = \frac{1}{\pi} \int_a^b \left(\frac{1}{N}\sum_{n=-N}^{N-1} \frac{1}{\sqrt{1-(\frac{x+n}{N})^2}}\right)dx,$$
+
+      <p>
+        where interchanging the order of summation and integration is justified by, among other things, the <a href="https://en.wikipedia.org/wiki/Monotone_convergence_theorem" target="_blank" rel="noopener">Monotone Convergence Theorem</a>. Now it really feels like we're getting somewhere!
+      </p>
+
+      <h2 id="second-approximation-riemann-integral">A Second Approximation by Riemann Integral</h2>
+
+      <p>
+        Now, perhaps you’ve noticed that the parenthetical expression above resembles a Riemann sum. Playing with that idea a bit, suppose $x$ weren't in the denominator of the summand above. Then the corresponding Riemann integral would be
+      </p>
+
+      $$\int_{-1}^1\frac{du}{\sqrt{1-u^2}}=\arcsin(1)-\arcsin(-1)=\frac{\pi}{2}-\left(-\frac{\pi}{2}\right)=\pi.$$
+
+      <p>
+        Thus, if we were justified in taking the limit inside the integral over $x$, then we would obtain
+      </p>
+
+      $$\lim_{N\to\infty} \mathbb{P}(a \le f_X \le b) = \frac{1}{\pi}\int_a^b\pi\,dx = b - a.$$
+
+      <p>
+        This means that we can use $f_X$, and therefore $f$, to approximate a uniform distribution to arbitrary precision simply by taking $N$ sufficiently large, precisely the kind of statement we set out to prove!
+      </p>
+
+      <p>
+        We still need to justify our assumptions, however. Moving the limit inside the integral is easily justified by the <a href="https://en.wikipedia.org/wiki/Monotone_convergence_theorem" target="_blank" rel="noopener">Monotone Convergence Theorem</a> (it's a surprisingly useful theorem), since the terms are all positive. Alas, the act of swapping the limit of the sum with the Riemann integral requires a bit more footwork. Suppose we want to drop $x$ from the denominator of the integrand. In that case, we must first exclude the $n=-N$ term, which creates an error term of size $O(N^{-1/2})$ after accounting for the $N^{-1}$ outside of the sum; this “<a href="https://en.wikipedia.org/wiki/Big_O_notation" target="_blank" rel="noopener">Big-O” notation</a>, shorthand commonly used in math and computer science to describe a function’s rate of growth, means the error is no larger than a constant multiple of $N^{-1/2}$. For the remaining terms, we claim the total error obtained from replacing all of them with
+      </p>
+
+      $$\frac{1}{\sqrt{1-(\frac{n}{N})^2}}$$
+
+      <p>
+        is also $O(N^{-1/2})$. Thus, we can replace our original sum with
+      </p>
+
+      $$\frac{1}{N}\sum_{n=-N+1}^{N-1} \frac{1}{\sqrt{1-(\frac{n}{N})^2}} + O(N^{-1/2}).$$
+
+      <p>
+        The error term tends to $0$ as $N\to\infty$, so it remains to swap the Riemann sum with its integral. Or at least we’d like to, but this <em>also</em> requires justification. Why? Perhaps you’ve noticed by now, but this corresponds to an <em>improper</em> Riemann integral, due to the singularities at the endpoints. Luckily, the corresponding integrand $(1-u^2)^{-1/2}$ is monotone decreasing on the interval $(-1,0]$ and monotone increasing on $[0, 1)$. Thus, we can still replace the limiting sum with its improper integral by applying <a href="https://math.stackexchange.com/questions/1744250/convergence-of-riemann-sums-for-improper-integrals/1745876#1745876" target="_blank" rel="noopener">this</a> result to each of these intervals separately, thus wrapping up our final loose end and completing the proof.
+      </p>
+
+      <h2 id="qed">QED</h2>
+
+      <p>
+        Congrats on making it through all that! I'd say we've done enough math for now, wouldn't you? Next time, we'll explore <a href="/blog/shader-randomness-2/">how to apply this PRNG in practice</a> and discuss potential caveats.
+      </p>
+
+      <nav class="post-nav" aria-label="Blog post navigation">
+        <a href="/blog/" class="post-nav-link">
+          <span class="post-nav-label">← Archive</span>
+          <span class="post-nav-title">All Blog Posts</span>
+        </a>
+        <a href="/blog/shader-randomness-2/" class="post-nav-link" style="text-align:right; align-items:flex-end;">
+          <span class="post-nav-label">Newer Post →</span>
+          <span class="post-nav-title">Shader Randomness: Part 2</span>
+        </a>
+      </nav>
+    </article>
+  </main>
+
+  <footer id="contact" class="site-footer">
+    <div class="site-footer-inner">
+      <span>© Scott Kirila, Tokyo, Japan</span>
+      <div class="footer-links">
+        <a href="/blog/">Blog</a>
+        <a href="#contact" data-email-link="reveal" class="footer-icon-link"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m21 7-8.03 5.35a1.75 1.75 0 0 1-1.94 0L3 7"/></svg><span class="js-email-label">Email</span></a>
+        <a href="https://arxiv.org/search/math?searchtype=author&amp;query=Kirila,+S" target="_blank" rel="noopener" class="footer-icon-link"><svg viewBox="0 0 17.732 24.269" width="13" height="13" aria-hidden="true"><g><path d="M573.549,280.916l2.266,2.738,6.674-7.84c.353-.47.52-.717.353-1.117a1.218,1.218,0,0,0-1.061-.748h0a.953.953,0,0,0-.712.262Z" transform="translate(-566.984 -271.548)" fill="#bdb9b4"/><path d="M579.525,282.225l-10.606-10.174a1.413,1.413,0,0,0-.834-.5,1.09,1.09,0,0,0-1.027.66c-.167.4-.047.681.319,1.206l8.44,10.242h0l-6.282,7.716a1.336,1.336,0,0,0-.323,1.3,1.114,1.114,0,0,0,1.04.69A.992.992,0,0,0,571,293l8.519-7.92A1.924,1.924,0,0,0,579.525,282.225Z" transform="translate(-566.984 -271.548)" fill="#b31b1b"/><path d="M584.32,293.912l-8.525-10.275,0,0L573.53,280.9l-1.389,1.254a2.063,2.063,0,0,0,0,2.965l10.812,10.419a.925.925,0,0,0,.742.282,1.039,1.039,0,0,0,.953-.667A1.261,1.261,0,0,0,584.32,293.912Z" transform="translate(-566.984 -271.548)" fill="#bdb9b4"/></g></svg><span>arXiv</span></a>
+        <a href="https://scholar.google.com/citations?user=3XRdCGQAAAAJ&amp;hl=en" target="_blank" rel="noopener" class="footer-icon-link"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M12 3 1 9l11 6 9-4.91V17h2V9L12 3zm0 13.73L5 12.9v3.6c0 2.04 3.13 3.5 7 3.5s7-1.46 7-3.5v-3.6l-7 3.83z"/></svg><span>Scholar</span></a>
+        <a href="https://orcid.org/0000-0003-4379-1458" target="_blank" rel="noopener" class="footer-icon-link"><svg viewBox="0 0 256 256" width="13" height="13" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M128 0C57.3 0 0 57.3 0 128s57.3 128 128 128 128-57.3 128-128S198.7 0 128 0zM86.3 186.2H70.9V79.1h15.4v107.1zM78.6 67.3c-5.7 0-10.1-4.5-10.1-10.1 0-5.6 4.4-10.1 10.1-10.1s10.1 4.5 10.1 10.1c0 5.6-4.4 10.1-10.1 10.1zm122.1 65.5c0 33.7-22.4 53.4-56.8 53.4h-36.7V79.1h36.7c34.9 0 56.8 19.7 56.8 53.7zm-15.7 0c0-25.2-15.7-39.6-41.7-39.6h-20.7v79.2h20.7c26.2 0 41.7-14.5 41.7-39.6z"/></svg><span>ORCID</span></a>
+        <a href="https://github.com/scott-kirila" target="_blank" rel="noopener" class="footer-icon-link"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg><span>GitHub</span></a>
+        <a href="https://www.linkedin.com/in/scottkirila/" target="_blank" rel="noopener" class="footer-icon-link"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg><span>LinkedIn</span></a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Formalizing Discrete Moments of ζ'(ρ) in Lean 4 | Scott Kirila</title>
+  <meta name="description" content="A 25,223-line, 395-theorem Lean 4 formalization of An Upper Bound for Discrete Moments of the Derivative of the Riemann Zeta-Function (Mathematika, 2020), including all classical analytic number theory prerequisites." />
+  <link rel="canonical" href="https://scott-kirila.github.io/writing/mathematika-2020-lean4/" />
+  <meta property="og:site_name" content="Scott Kirila" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Formalizing Discrete Moments of ζ'(ρ) in Lean 4 | Scott Kirila" />
+  <meta property="og:description" content="A 25,223-line, 395-theorem Lean 4 formalization of An Upper Bound for Discrete Moments of the Derivative of the Riemann Zeta-Function (Mathematika, 2020), including all classical analytic number theory prerequisites." />
+  <meta property="og:url" content="https://scott-kirila.github.io/writing/mathematika-2020-lean4/" />
+  <meta property="og:image" content="https://scott-kirila.github.io/assets/img/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Formalizing Discrete Moments of ζ'(ρ) in Lean 4 | Scott Kirila" />
+  <meta name="twitter:description" content="A 25,223-line, 395-theorem Lean 4 formalization of An Upper Bound for Discrete Moments of the Derivative of the Riemann Zeta-Function (Mathematika, 2020), including all classical analytic number theory prerequisites." />
+  <meta name="twitter:image" content="https://scott-kirila.github.io/assets/img/og-card.png" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=2" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader/400.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader/400-italic.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader/500.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader/500-italic.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter/400.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter/500.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter/600.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono/400.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono/500.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono/600.css" crossorigin="anonymous" />
+  <script>try{if(localStorage.getItem("sk-theme")==="light")document.documentElement.setAttribute("data-theme","light");}catch(_){}</script>
+  <link rel="stylesheet" href="/assets/css/site.css?v=20" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+  <script defer src="/assets/js/hero-shader.js?v=3"></script>
+  <script defer src="/assets/js/contact.js?v=9"></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <div class="site-nav-inner">
+      <a href="/" class="site-brand">Scott Kirila</a>
+      <div class="nav-links">
+        <a href="/writing/mathematika-2020-lean4/" class="active">Notes &amp; Lean 4</a>
+        <a href="/blog/">Blog</a>
+        <a href="/#research">Research</a>
+        <a href="/#publications">Publications</a>
+        <span class="nav-socials">
+          <a href="https://github.com/scott-kirila" target="_blank" rel="noopener" class="nav-icon-link" aria-label="GitHub" data-tooltip="GitHub"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg></a>
+          <a href="https://www.linkedin.com/in/scottkirila/" target="_blank" rel="noopener" class="nav-icon-link" aria-label="LinkedIn" data-tooltip="LinkedIn"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg></a>
+          <a href="https://arxiv.org/search/math?searchtype=author&amp;query=Kirila,+S" target="_blank" rel="noopener" class="nav-icon-link" aria-label="arXiv (math.NT)" data-tooltip="arXiv (math.NT)"><svg viewBox="0 0 17.732 24.269" width="16" height="16" aria-hidden="true"><g><path d="M573.549,280.916l2.266,2.738,6.674-7.84c.353-.47.52-.717.353-1.117a1.218,1.218,0,0,0-1.061-.748h0a.953.953,0,0,0-.712.262Z" transform="translate(-566.984 -271.548)" fill="#bdb9b4"/><path d="M579.525,282.225l-10.606-10.174a1.413,1.413,0,0,0-.834-.5,1.09,1.09,0,0,0-1.027.66c-.167.4-.047.681.319,1.206l8.44,10.242h0l-6.282,7.716a1.336,1.336,0,0,0-.323,1.3,1.114,1.114,0,0,0,1.04.69A.992.992,0,0,0,571,293l8.519-7.92A1.924,1.924,0,0,0,579.525,282.225Z" transform="translate(-566.984 -271.548)" fill="#b31b1b"/><path d="M584.32,293.912l-8.525-10.275,0,0L573.53,280.9l-1.389,1.254a2.063,2.063,0,0,0,0,2.965l10.812,10.419a.925.925,0,0,0,.742.282,1.039,1.039,0,0,0,.953-.667A1.261,1.261,0,0,0,584.32,293.912Z" transform="translate(-566.984 -271.548)" fill="#bdb9b4"/></g></svg></a>
+          <a href="#contact" class="nav-icon-link" data-email-link="nav" aria-label="Email" data-tooltip="Email"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m21 7-8.03 5.35a1.75 1.75 0 0 1-1.94 0L3 7"/></svg></a>
+          <span class="nav-theme-sep" aria-hidden="true"></span>
+          <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="Switch to light theme" data-tooltip="Light theme"><svg class="icon-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="icon-moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+        </span>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-hero-band">
+    <canvas id="heroShader" class="masthead-canvas" aria-hidden="true"></canvas>
+    <div class="page-hero-inner page-hero-wide">
+      <header class="distill-header">
+        <div class="kicker-row" style="justify-content:flex-start; margin-bottom:14px;">
+          <span class="soft-badge soft-badge-ok">✓ Lean v4.36.0 Verified</span>
+          <span>Analytic Number Theory in Lean 4</span>
+        </div>
+        <h1>Formalizing Discrete Moments of $\zeta'(\rho)$ in Lean 4</h1>
+        <p class="distill-dek">
+          Back in 2020, I published a paper in <em>Mathematika</em> bounding the $2k$-th discrete moment of $|\zeta'(\rho)|$ at nontrivial zeros of the Riemann zeta-function, assuming the Riemann Hypothesis. This note walks through what it takes to formalize that 23-page argument, along with all of its classical analytic number theory prerequisites, in Lean 4.
+        </p>
+        <div class="distill-byline">
+          <div>
+            <div class="byline-label">Author</div>
+            <div class="byline-val">
+              <ul class="byline-list">
+                <li><a href="/">Scott Kirila</a></li>
+              </ul>
+            </div>
+          </div>
+          <div>
+            <div class="byline-label">Source Paper</div>
+            <div class="byline-val">
+              <ul class="byline-list">
+                <li class="nowrap"><a href="https://doi.org/10.1112/mtk.12008" target="_blank" rel="noopener"><em>Mathematika</em> 66(2), 475–497 (2020)</a></li>
+                <li class="byline-sub nowrap"><a href="https://arxiv.org/abs/1804.08826" target="_blank" rel="noopener">arXiv:1804.08826 [math.NT]</a></li>
+              </ul>
+            </div>
+          </div>
+          <div>
+            <div class="byline-label">Lean 4 Suite</div>
+            <div class="byline-val">
+              <ul class="byline-list">
+                <li><a href="/formalizations/?file=Kirila2020/Main.lean"><code>Kirila2020.*</code></a></li>
+                <li class="byline-sub">10 modules</li>
+                <li class="byline-sub">25,223 lines</li>
+              </ul>
+            </div>
+          </div>
+          <div>
+            <div class="byline-label">Verification</div>
+            <div class="byline-val">
+              <ul class="byline-list">
+                <li>395 theorems &amp; lemmas</li>
+                <li class="byline-sub">Lean <code>v4.36.0</code> + Mathlib</li>
+                <li class="byline-sub">Zero <code>sorry</code></li>
+                <li class="byline-sub">No custom axioms</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </header>
+    </div>
+  </div>
+
+  <main class="container-wide page-body-after-hero">
+
+    <article class="distill-grid distill-body">
+      <p>
+        Not long ago, Levent Alpöge and Claude produced a Lean 4 formalization of the Riemann Hypothesis and Generalized Riemann Hypothesis, which Luke Sernau subsequently reduced into a much more manageable repository in <a href="https://github.com/lsernau/grh-lean" target="_blank" rel="noopener"><code>grh-lean</code></a>. Watching that play out essentially convinced me that Lean formalization and AI are becoming central to research mathematics, and that Lean is quickly becoming the standard way we verify serious arguments.
+      </p>
+
+      <aside class="sidenote">
+        <div class="sidenote-title">Original Paper</div>
+        <ul class="sidenote-list">
+          <li>S. Kirila</li>
+          <li>“An upper bound for discrete moments of the derivative of the Riemann zeta-function”</li>
+          <li><a href="https://doi.org/10.1112/mtk.12008" target="_blank" rel="noopener"><em>Mathematika</em> 66(2), 475–497 (2020)</a></li>
+          <li><a href="https://arxiv.org/abs/1804.08826" target="_blank" rel="noopener">arXiv:1804.08826 [math.NT]</a></li>
+        </ul>
+      </aside>
+
+      <p>
+        With that in mind, formalizing some of my own earlier work felt like a good starting point for getting into both tools. My 2020 <em>Mathematika</em> paper studies discrete moments of $|\zeta'(\rho)|$ at nontrivial zeros of the Riemann zeta-function, and like plenty of papers in analytic number theory, Theorem 1.1 opens with “Assume RH.” Since <code>RiemannHypothesis</code> is already defined in Mathlib on top of <code>riemannZeta</code>, I figured we might as well formalize the rest of the paper from scratch.
+      </p>
+
+      <p>
+        Actually carrying that out requires a fair bit of footwork. Even taking <code>RiemannHypothesis</code> as given, a 23-page moment paper leans on a lot of classical machinery that Mathlib <code>v4.36.0</code> does not have out of the box, including Riemann–von Mangoldt zero counting, Gonek’s uniform version of Landau’s explicit formula, and Soundararajan and Harper’s Dirichlet polynomial upper bounds for $\log|\zeta(s)|$. Below, I’ll go through the main ideas of the paper, how the 10-module Lean 4 formalization (<a href="/formalizations/?file=Kirila2020/Main.lean"><code>Kirila2020.*</code></a>, entry point <a href="/formalizations/?file=Kirila2020DiscreteMoments.lean"><code>Kirila2020DiscreteMoments.lean</code></a>) is organized, and a few subtle details that paper notation glosses over until a type-checker forces you to spell them out.
+      </p>
+
+      <h2>1. Setup and the Main Results</h2>
+
+      <p>
+        Let $\rho = \beta + i\gamma$ denote the nontrivial zeros of $\zeta(s)$, i.e., those with positive real part, and let $N(T) = \frac{T}{2\pi}\log\frac{T}{2\pi e} + O(\log T)$ be the number of such zeros with $0 \lt \gamma \le T$. Following Gonek (1984) and Milinovich (2010), the normalized $2k$-th discrete moment of $\zeta'(\rho)$ is defined as
+      </p>
+
+      $$J_k(T) \;:=\; \frac{1}{N(T)} \sum_{0 \lt \gamma \le T} \bigl|\zeta'(\rho)\bigr|^{2k} \qquad (k \gt 0),$$
+
+      <aside class="sidenote">
+        <div class="sidenote-title">Simple Zeros via Cauchy–Schwarz</div>
+        Restricting $\sum_{0 \lt \gamma \le T} |\zeta'(\rho)|^{2k}$ to simple zeros ($\zeta'(\rho) \ne 0$) and applying Cauchy–Schwarz gives
+        $$N^*(T) \;\ge\; N(T)\,\frac{J_k(T)^2}{J_{2k}(T)}$$
+        unconditionally, proved in Section 1 of the Lean core module as <code>simple_zeros_card_ge_jk_ratio</code>.
+      </aside>
+
+      <p>
+        so $J_k(T)$ is the $2k$-th moment of $|\zeta'(s)|$ under the uniform probability measure on zeros up to height $T$. Gonek (1989) and Hejhal (1989) independently conjectured that $J_k(T) \asymp_k (\log T)^{k(k+2)}$, and Hughes, Keating, and O’Connell (2000) later predicted explicit leading constants using random matrix theory. Earlier, Milinovich (2010) had shown on RH that $J_k(T) \ll_{k,\varepsilon} (\log T)^{k(k+2)+\varepsilon}$ for natural numbers $k$. Adapting Adam Harper’s (2013) multiscale refinement of Soundararajan’s (2009) moment method from continuous integrals to discrete sums over zeros, the 2020 paper removed the $\varepsilon$ in the exponent and extended the bound to all real $k \gt 0$:
+      </p>
+
+      <ul>
+        <li>
+          <strong>Theorem 1.1 (First-Derivative Moments for Real $k \gt 0$):</strong> Assuming RH, for any real $k \gt 0$,
+          $$J_k(T) \;=\; \frac{1}{N(T)} \sum_{0 \lt \gamma \le T} \bigl|\zeta'(\rho)\bigr|^{2k} \;\ll_k\; (\log T)^{k(k+2)}$$
+          as $T \to \infty$. Together with the lower bound of Milinovich and Ng (2014), this gives $J_k(T) \asymp_k (\log T)^{k(k+2)}$ on RH for all positive integers $k$.
+        </li>
+        <li>
+          <strong>Theorem 1.2 (Shifted Discrete Moments):</strong> Assuming RH, for any real $k \gt 0$ and any complex number $\alpha$ satisfying $|\alpha| \le (\log T)^{-1}$,
+          $$\frac{1}{N(T)} \sum_{0 \lt \gamma \le T} \bigl|\zeta(\rho + \alpha)\bigr|^{2k} \;\ll_k\; (\log T)^{k^2}.$$
+        </li>
+        <li>
+          <strong>Corollary 1.3 (Higher Derivatives):</strong> Assuming RH, for any real $k \ge \tfrac{1}{2}$ and positive integer $\nu$,
+          $$\frac{1}{N(T)} \sum_{0 \lt \gamma \le T} \bigl|\zeta^{(\nu)}(\rho)\bigr|^{2k} \;\ll_{k,\nu}\; (\log T)^{k(k + 2\nu)}.$$
+        </li>
+      </ul>
+
+      <p>
+        Why expect $(\log T)^{k(k+2)}$ here, compared with $(\log T)^{k^2}$ for the continuous moment $I_k(T) = \frac{1}{T}\int_0^T |\zeta(\tfrac{1}{2}+it)|^{2k}\,dt$? In Section 2 of the paper, one heuristic compares Selberg’s central limit theorem for $\log|\zeta(\tfrac{1}{2}+it)|$ on $[0, T]$, which approaches a Gaussian with mean $0$ and variance $\tfrac{1}{2}\log\log T$, against Hejhal’s central limit theorem for $\log|\zeta'(\rho)|$ over $0 \lt \gamma \le T$, which has the same asymptotic variance $\tfrac{1}{2}\log\log T$ shifted up to mean $\log\log T$. Integrating $e^{2kv}$ against that shifted Gaussian gives $(\log T)^{2k}(\log T)^{k^2} = (\log T)^{k(k+2)}$, though turning that heuristic into an actual upper bound requires controlling the right tail well outside the central limit regime.
+      </p>
+
+      <div class="wide-figure" id="heightDensityFig" style="padding:18px 20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:10px;">
+          <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:center; font-size:0.82rem; color:var(--ink-body);">
+            <span style="display:inline-flex; align-items:center; gap:6px;">
+              <span style="display:inline-block; width:12px; height:10px; background:rgba(123,139,165,0.28); border:1px solid var(--svg-ref-fill); border-radius:2px;"></span>
+              $\log|\zeta(\tfrac{1}{2}+it)|$ on $[0, T]$
+            </span>
+            <span style="display:inline-flex; align-items:center; gap:6px;">
+              <span style="display:inline-block; width:12px; height:10px; background:var(--accent-soft); border:1px solid var(--svg-bar-stroke); border-radius:2px;"></span>
+              $\log|\zeta'(\rho)|$ on $0 \lt \gamma \le T$
+            </span>
+            <span style="display:inline-flex; align-items:center; gap:6px;">
+              <span style="display:inline-block; width:16px; height:0; border-top:2px dashed var(--svg-curve);"></span>
+              $\mathcal{N}(\log\log T,\, \tfrac{1}{2}\log\log T)$
+            </span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:0.78rem;">
+            <span style="color:var(--ink-muted);">$T = $</span>
+            <div class="tab-bar" style="margin-bottom:0; gap:5px;" id="hdTabs">
+              <button type="button" class="tab-btn" data-h="1e2" style="padding:4px 8px; font-size:0.75rem;">$10^2$</button>
+              <button type="button" class="tab-btn" data-h="1e3" style="padding:4px 8px; font-size:0.75rem;">$10^3$</button>
+              <button type="button" class="tab-btn" data-h="1e4" style="padding:4px 8px; font-size:0.75rem;">$10^4$</button>
+              <button type="button" class="tab-btn" data-h="1e5" style="padding:4px 8px; font-size:0.75rem;">$10^5$</button>
+              <button type="button" class="tab-btn" data-h="1e6" style="padding:4px 8px; font-size:0.75rem;">$10^6$</button>
+              <button type="button" class="tab-btn" data-h="1e7" style="padding:4px 8px; font-size:0.75rem;">$10^7$</button>
+              <button type="button" class="tab-btn" data-h="1e8" style="padding:4px 8px; font-size:0.75rem;">$10^8$</button>
+              <button type="button" class="tab-btn active" data-h="1e9" style="padding:4px 8px; font-size:0.75rem;">$10^9$</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="hdStats" class="plot-stats">
+          <span data-hd-emp></span>
+          <span data-hd-asymp class="plot-stats-curve"></span>
+        </div>
+
+        <svg id="hdSvg" viewBox="0 0 740 214" style="width:100%; height:auto; display:block;"></svg>
+        <div class="plot-xlabel">log-magnitude $v$</div>
+
+        <div class="figure-caption">
+          <strong>Figure 1.</strong> Empirical probability densities over the cumulative range $0 \lt \gamma \le T$ across $T = 10^2$ through $10^9$ ($29$ zeros up to $2.85 \times 10^9$ zeros), paired with uniform samples of $\log|\zeta(\tfrac{1}{2}+it)|$ on $[0, T]$. As $T$ increases, $\log|\zeta(\tfrac{1}{2}+it)|$ stays centered at $0$ with a long left tail from approaching zeros along the critical line, while $\log|\zeta'(\rho)|$ drifts rightward and broadens toward Hejhal’s Gaussian. Because $\log\log T$ grows so slowly, lower-order constants and zero repulsion still keep the empirical distribution at $T = 10^9$ noticeably narrower ($\text{sd} \approx 0.86$) than the leading-order $\mathcal{N}(\log\log T, \tfrac{1}{2}\log\log T)$ curve ($\text{sd} \approx 1.23$).
+        </div>
+      </div>
+
+      <h2>2. Why Cauchy’s Integral Formula Only Gets Partway There</h2>
+
+      <p>
+        Looking at Theorem 1.2 and Corollary 1.3 side by side, it is natural to wonder why we need a separate proof for Theorem 1.1 at all. After all, $\zeta'(\rho)$ is just the $\nu = 1$ case of $\zeta^{(\nu)}(\rho)$. To see where the catch is, consider how the proof of Corollary 1.3 works. On a small circle $|z - \rho| = r := (\log T)^{-1}$ avoiding the pole at $s = 1$ (which is automatic once $\operatorname{Im}(\rho) \gt (\log T)^{-1}$), Cauchy’s integral formula gives
+      </p>
+
+      $$\bigl|\zeta^{(\nu)}(\rho)\bigr| \;\le\; \frac{\nu!}{2\pi r^\nu} \int_0^{2\pi} \bigl|\zeta(\rho + r e^{i\theta})\bigr|\, d\theta.$$
+
+      <p>
+        When $k \ge \tfrac{1}{2}$, the exponent $2k$ is at least $1$, so $u \mapsto u^{2k}$ is convex on $[0, \infty)$. Applying Hölder’s or Jensen’s inequality on the circle (<code>circle_average_rpow_le</code> in our Lean module) moves the $2k$-th power inside the integral over $\theta$. From there, we swap the finite sum over $\rho$ with the integral over $\theta \in [0, 2\pi]$ and apply Theorem 1.2 pointwise at $\alpha = r e^{i\theta}$:
+      </p>
+
+      <pre class="lean-code"><code><span class="cm">-- Deduction of Corollary 1.3 from Theorem 1.2 (Kirila2020/DiscreteMomentsCore.lean, line 489)</span>
+<span class="kw">theorem</span> <span class="fn">corollary_1_3_from_theorem_1_2</span> {k T C_k : <span class="tp">ℝ</span>} (ν : <span class="tp">ℕ</span>) {Z : <span class="tp">Finset</span> <span class="tp">ℂ</span>}
+    (hk : (1 / 2 : <span class="tp">ℝ</span>) ≤ k) (hlog : 0 &lt; Real.log T)
+    (him : ∀ ρ ∈ Z, (Real.log T)⁻¹ &lt; ρ.im)
+    (hthm2 : ∀ α : <span class="tp">ℂ</span>, ‖α‖ ≤ (Real.log T)⁻¹ →
+      shiftedDiscreteMoment k α Z ≤ C_k * (Real.log T) ^ (k ^ 2)) :
+    higherDerivDiscreteMoment k ν Z ≤
+      ((ν.factorial : <span class="tp">ℝ</span>) ^ (2 * k)) * C_k *
+        (Real.log T) ^ (k * (k + 2 * (ν : <span class="tp">ℝ</span>)))</code></pre>
+
+      <p>
+        For $0 \lt k \lt \tfrac{1}{2}$, however, $2k$ lies in $(0, 1)$, so $u \mapsto u^{2k}$ is concave and Jensen’s inequality goes in the wrong direction. Getting Theorem 1.1 for every positive real $k$ requires working directly with $\log|\zeta'(\rho)|$ at the zeros rather than averaging around small circles.
+      </p>
+
+      <h2>3. Walking Through Sections 3 to 7</h2>
+
+      <p>
+        The core argument of the paper lives in <a href="/formalizations/?file=Kirila2020/DiscreteMomentsCore.lean"><code>Kirila2020/DiscreteMomentsCore.lean</code></a> (9,544 lines), organized around Sections 3 through 7 of the paper.
+      </p>
+
+      <h3>3.1. An Upper Bound for $\log|\zeta'(\rho)|$ (Paper §3)</h3>
+      <div class="decl-block">
+        <div class="decl-label">Relevant declarations</div>
+        <ul class="decl-list">
+          <li><code>proposition_3_1_from_soundararajan</code></li>
+          <li><code>self_zero_tail_integral_le</code></li>
+          <li><code>hadamard_damping_nonpos</code></li>
+          <li><code>prime_cube_higher_sum_le</code></li>
+        </ul>
+      </div>
+      <p>
+        Adapting Soundararajan’s upper bound for $\log|\zeta(\tfrac{1}{2}+it)|$ to $\log|\zeta'(\rho)|$ at a simple zero $\rho = \tfrac{1}{2}+i\gamma$ means dividing out $(t - \gamma)$ before letting $t \to \gamma$. Doing so introduces a self-zero contour integral along $[\sigma_x, \infty)$, which evaluates to a bounded constant after a change of variables, together with a sum $\tilde{F}_x(\rho)$ over the remaining zeros multiplied by $(e^{-1} - \tfrac{3}{2})/\log x$. Because $\tilde{F}_x(\rho) \ge 0$ and $e^{-1} - \tfrac{3}{2} \lt 0$, we can drop that zero-sum term and still keep a valid upper bound.
+      </p>
+
+      <h3>3.2. Sorting Zeros by Scale (Paper §4)</h3>
+      <div class="decl-block">
+        <div class="decl-label">Relevant declarations</div>
+        <ul class="decl-list">
+          <li><code>scaleInterval</code></li>
+          <li><code>maxScaleIdx</code></li>
+          <li><code>multiscale_partition_sum_le</code></li>
+          <li><code>witness_even_pow_amplification</code></li>
+        </ul>
+      </div>
+      <p>
+        Why split primes into scales and sort the zeros into subsets at all? In Proposition 3.1, truncating the Dirichlet polynomial at $x = T^\beta$ introduces a factor $e^{2k/\beta}$ after raising $|\zeta'(\rho)|$ to the $2k$-th power, while Landau’s explicit formula (Lemma 5.1) can only average a Dirichlet polynomial over zeros in $(T, 2T]$ when its total length stays well below $T$ (since the error term is $O(\sqrt{ab}(\log T)^2)$). Keeping $e^{2k/\beta} = O_k(1)$ forces us to run primes all the way up to $T^{\beta_{\mathcal{I}}}$ along the geometric schedule $\beta_i = 20^{i-1} / (\log\log T)^2$, stopping at $\mathcal{I} := \max\{i : \beta_i \le e^{-1000k}\}$ (so $\mathcal{I} \asymp \log\log\log T$). If we tried to approximate $\exp(2k \sum_{i \le \mathcal{I}} G_{i,\mathcal{I}}(\gamma))$ using a single high-degree Taylor polynomial, powers of the largest primes would exceed $T$ and ruin Landau’s error term. Splitting $(0, T^{\beta_{\mathcal{I}}}]$ into prime blocks $I_i = (T^{\beta_{i-1}}, T^{\beta_i}]$ lets us assign a shrinking Taylor degree $N_i = \lfloor e^2 k \beta_i^{-3/4}\rfloor$ to larger primes: squaring that polynomial on $I_i$ uses length $(T^{\beta_i})^{2N_i} \le T^{2e^2 k \beta_i^{1/4}}$, and summing over $1 \le i \le \mathcal{I}$ keeps the combined Landau error inside $O(T^{e/25}(\log T)^2)$.
+      </p>
+      <p>
+        The catch is that truncating the Taylor series at degree $N_i$ only works when $|G_{i,\ell}(\gamma)| \le \beta_i^{-3/4}$. On $\mathcal{T}$, every block $1 \le i \le \mathcal{I}$ satisfies that bound, so we take the full cutoff $x = T^{\beta_{\mathcal{I}}}$. If instead $\gamma \in S(j)$ ($1 \le j \le \mathcal{I}-1$) stays bounded through block $j$ before exceeding $\beta_{j+1}^{-3/4}$ on block $j+1$, we cannot raise $N_{j+1}$ without blowing past $T$. Instead, because Proposition 3.1 holds for any $x$, we shorten the cutoff on $S(j)$ to $x = T^{\beta_j}$, discarding blocks above $j$ and accepting the larger factor $e^{2k/\beta_j}$. To pay for that penalty, we multiply the summand by $\bigl(\beta_{j+1}^{3/4} G_{j+1,\ell}(\gamma)\bigr)^{2\lfloor(10\beta_{j+1})^{-1}\rfloor} \ge 1$: this extra factor uses at most $T^{1/5}$ of Landau’s length budget (keeping the total error at $O(T^{(e+5)/25}(\log T)^2)$), and its factorial moment decay $e^{-(21\beta_{j+1})^{-1}\log(1/\beta_{j+1})}$ easily beats $e^{2k/\beta_j}$. Finally, $S(0)$ collects ordinates that already breach on $I_1$, where the same moment estimate gives $\#S(0) \ll N(T,2T)e^{-(\log\log T)^2/10}$ and Cauchy–Schwarz finishes the job.
+      </p>
+
+      <h3>3.3. Taylor Truncation, Landau’s Formula, and the Random Model (Paper §5)</h3>
+      <div class="decl-block">
+        <div class="decl-label">Relevant declarations</div>
+        <ul class="decl-list">
+          <li><code>lemma_5_2_multiscale_maclaurin_product</code></li>
+          <li><code>steinhausExp_cos_angle_sub</code></li>
+          <li><code>lemma_5_3_and_7_mixed_moments</code></li>
+          <li><code>lemma_5_4_and_5_5_unrolled_squares</code></li>
+        </ul>
+      </div>
+      <p>
+        Instead of setting up an abstract probability space for the random Steinhaus phases $X_p$, the Lean file defines an explicit iterated integral <code>steinhausExp</code> on $[0, 2\pi]$ over finite lists of primes and proves diagonal orthogonality from unique prime factorization (<code>Nat.eq_of_factorization_eq</code>). Pairing Taylor’s theorem (with explicit implied constant $e^{4e^2+1}$) with Gonek’s uniform version of Landau’s formula lets us pass from discrete zero sums to expectations of the random model, since the secondary term $- \frac{T}{\pi} \frac{\Lambda(a/b)}{\sqrt{a/b}}$ in Landau’s formula is nonpositive and can safely be dropped:
+      </p>
+
+      <pre class="lean-code"><code><span class="cm">-- Multiscale Taylor product bound with explicit constant exp(4 * exp 2 + 1) (DiscreteMomentsCore.lean, line 1289)</span>
+<span class="kw">theorem</span> <span class="fn">lemma_5_2_multiscale_maclaurin_product</span>
+    {k : <span class="tp">ℝ</span>} (hk : 0 &lt; k) {β : <span class="tp">ℕ</span> → <span class="tp">ℝ</span>} (hβ1 : 0 &lt; β 1)
+    (hβ_step : ∀ i : <span class="tp">ℕ</span>, 1 ≤ i → β (i + 1) = 20 * β i)
+    (j : <span class="tp">ℕ</span>) {G : <span class="tp">ℕ</span> → <span class="tp">ℝ</span>} (hG : ∀ i ∈ Finset.Icc 1 j, |G i| ≤ (β i) ^ (-3 / 4 : <span class="tp">ℝ</span>)) :
+    Real.exp (2 * k * ∑ i ∈ Finset.Icc 1 j, G i) ≤
+      Real.exp (4 * Real.exp 2 + 1) *
+        ∏ i ∈ Finset.Icc 1 j,
+          (∑ n ∈ Finset.range (⌊Real.exp 2 * (k * (β i) ^ (-3 / 4 : <span class="tp">ℝ</span>))⌋₊ + 1),
+            (k * G i) ^ n / (n.factorial : <span class="tp">ℝ</span>)) ^ (2 : <span class="tp">ℕ</span>)</code></pre>
+
+      <h3>3.4. Coupled $X_p$ and $X_p^2$ Terms and Summing the Pieces (Paper §6)</h3>
+      <div class="decl-block">
+        <div class="decl-label">Relevant declarations</div>
+        <ul class="decl-list">
+          <li><code>avg_exp_coupled_cos_le</code></li>
+          <li><code>steinhausExpAt_even_moment_primes</code></li>
+          <li><code>dyadic_multiscale_moment_engine_with_sqTail</code></li>
+          <li><code>proposition_4_1_dyadic_deriv_moment</code></li>
+        </ul>
+      </div>
+      <p>
+        For primes $p \le \log T$ in the first interval $I_1$, both $X_p$ and $X_{p^2} = X_p^2$ appear in $G_{1,\mathcal{I}}(X)$, and those two terms are clearly not independent. Rewriting $\operatorname{Re}(X_p^2) = 2(\operatorname{Re} X_p)^2 - 1$ via the double-angle formula for cosine and computing the even cosine moments shows that the linear $p^2$ contribution cancels against $\exp(-2k w_{\mathcal{I}}(p^2)/p)$ up to a convergent $1 + O_k(1/p^2)$ factor, leaving the modified Bessel product $\prod_p I_0(2k w_{\mathcal{I}}(p)/\sqrt{p}) \ll_k (\log T)^{k^2}$. Summing the net shell bounds $e^{-8k/(21\beta_j)}(\log T)^{k(k+2)}$ across $1 \le j \lt \mathcal{I}$ converges to $O_k((\log T)^{k(k+2)})$ because $\beta_j^{-1}$ grows geometrically as $j$ decreases.
+      </p>
+
+      <h3>3.5. Shifted Moments and Dyadic Promotion (Paper §7)</h3>
+      <div class="decl-block">
+        <div class="decl-label">Relevant declarations</div>
+        <ul class="decl-list">
+          <li><code>harper_shifted_zeta_rpow_bound</code></li>
+          <li><code>theorem_1_2_shifted_cosine_pos</code></li>
+          <li><code>proposition_7_1_dyadic_shifted_moment</code></li>
+          <li><code>dyadic_shells_promote_upTo</code></li>
+        </ul>
+      </div>
+      <p>
+        For Theorem 1.2, the functional equation for $\zeta(s)$ reduces $\operatorname{Re}(\alpha) \lt 0$ to $\operatorname{Re}(\alpha) \ge 0$ via $\alpha \mapsto -\overline{\alpha}$. When $\operatorname{Re}(\alpha) \ge 0$, shifting the ordinates by $\operatorname{Im}(\alpha)$ multiplies the off-diagonal main term in Landau’s formula by $\cos\bigl(\operatorname{Im}(\alpha)\log(a/b)\bigr)$. Because $|\operatorname{Im}(\alpha)| \le (\log T)^{-1}$ and $a/b \le T^{e/25}$, the argument of cosine has magnitude strictly less than $\tfrac{\pi}{2}$, so the cosine factor stays positive and the off-diagonal contribution remains negative.
+      </p>
+
+      <h2>4. Formalizing the Classical Prerequisites</h2>
+
+      <p>
+        Initially, I grouped the five classical results cited in the paper into a single Lean structure (<code>Kirila2020CitedLiterature</code>) so I could verify the main argument of the paper without introducing global axioms. Once that core compiled, though, there wasn’t much downside to fleshing out the prerequisites themselves. Over nine additional modules, every field of <code>Kirila2020CitedLiterature</code> is now proved unconditionally from Mathlib’s <code>riemannZeta</code> (<a href="/formalizations/?file=Kirila2020/Main.lean"><code>kirila2020CitedLiteratureImpl</code></a>), so the final theorem takes <code>RiemannHypothesis</code> alone:
+      </p>
+
+      <ul>
+        <li>
+          <strong>Zero Counting and Riemann–von Mangoldt (<a href="/formalizations/?file=Kirila2020/ZetaZeroEnum.lean"><code>ZetaZeroEnum</code></a>, <a href="/formalizations/?file=Kirila2020/ZetaPartialFraction.lean"><code>ZetaPartialFraction</code></a>, <a href="/formalizations/?file=Kirila2020/ZeroCountingRvM.lean"><code>ZeroCountingRvM</code></a>):</strong>
+          Constructs the analytic continuation of $(s-1)\zeta(s)$, proves a horizontal zero-free strip $|\operatorname{Im}(\rho)| \gt \tfrac{3}{2}$, establishes Borel–Carathéodory and Jensen zero-density bounds $O(\log T)$ along with Landau’s partial-fraction formula for $(\zeta'/\zeta)(s)$, and integrates around a rectangle using Stirling’s formula for $\Gamma_{\mathbb{R}}(s)$ to prove $N(T) = \frac{T}{2\pi}\log\frac{T}{2\pi e} + O(\log T)$.
+        </li>
+        <li>
+          <strong>Mertens’ Theorems (<a href="/formalizations/?file=Kirila2020/Mertens.lean"><code>Mertens</code></a>) and Gonek–Landau Lemma 5.1 (<a href="/formalizations/?file=Kirila2020/GonekLandau.lean"><code>GonekLandau</code></a>):</strong>
+          Proves Chebyshev’s bound $\vartheta(x) \le (2\log 2)x$ and Mertens’ first and second theorems via partial summation, and integrates $(\zeta'/\zeta)(s)x^s$ around $[-\tfrac{1}{2}, 1 + (\log T)^{-1}] \times [T_1, T_2]$ to prove Lemma 5.1 under <code>RiemannHypothesis</code>.
+        </li>
+        <li>
+          <strong>Soundararajan (2009), Harper (2013), and the Functional Equation $\chi$-Factor (<a href="/formalizations/?file=Kirila2020/SoundararajanHarper.lean"><code>SoundararajanHarper</code></a>, <a href="/formalizations/?file=Kirila2020/FunctionalEqChi.lean"><code>FunctionalEqChi</code></a>):</strong>
+          Proves the Hadamard logarithmic derivative identity for $\xi(s)$, the Fejér–Perron kernel identity, and Gaussian-damped contour shifts to obtain Soundararajan’s Eq. (3.5) and Lemma 1 (<code>soundararajan_deriv_inputs_thm</code>) as well as Harper’s shifted bound (<code>harper_shifted_inputs_thm</code>). For $\operatorname{Re}(\alpha) \lt 0$, Gauss’s partial-fraction series for the digamma function $\psi(z)$ bounds $\Gamma'/\Gamma$ on vertical strips to give $|\zeta(\tfrac{1}{2}+i\gamma+\alpha)| \le e^{18}|\zeta(\tfrac{1}{2}+i\gamma-\overline{\alpha})|$.
+        </li>
+        <li>
+          <strong>Replacing Milinovich (2010) via Soundararajan’s Level-Set Method (<a href="/formalizations/?file=Kirila2020/MilinovichFromSoundararajan.lean"><code>MilinovichFromSoundararajan</code></a>):</strong>
+          On $S(0)$, Hölder’s inequality only needs a coarse polynomial bound $O_m(N(T,2T)(\log T)^{E_m})$ at positive integer moments $2m$, since $e^{-(\log\log T)^2/10}$ swamps any fixed power of $\log T$. Rather than formalizing Milinovich’s separate paper just for that fallback, we prove the integer-moment bound directly from the ingredients above using Soundararajan’s measure-estimate integration $2m\int_0^\infty u^{2m-1}\#\{\gamma : V(\gamma) \gt u\}\,du$. Similarly, the prime-square tail $\log T \lt p \le \sqrt{x}$ in Proposition 3.1 is handled internally by splitting at $T^{1/(40R)}$ between $2R$-th Steinhaus moments and Mertens’ estimate.
+        </li>
+      </ul>
+
+      <div class="wide-figure">
+        <div class="eyebrow" style="margin-bottom:6px;">Module Breakdown (Lean v4.36.0 + Mathlib)</div>
+        <div class="data-table-wrap" style="margin:8px 0 10px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Module</th>
+                <th>Mathematical Contents</th>
+                <th class="num">Lines</th>
+                <th class="num">Thms / Lemmas</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><a href="/formalizations/?file=Kirila2020/DiscreteMomentsCore.lean"><code>DiscreteMomentsCore.lean</code></a></td>
+                <td>Sections 1–7 multiscale proof, Lemmas 5.2–5.5, Steinhaus torus integrals, prime-square tails, Propositions 3.1, 4.1 &amp; 7.1</td>
+                <td class="num">9,544</td>
+                <td class="num">179</td>
+              </tr>
+              <tr>
+                <td><a href="/formalizations/?file=Kirila2020/SoundararajanHarper.lean"><code>SoundararajanHarper.lean</code></a></td>
+                <td>Hadamard $\xi'/\xi$ identity, Fejér–Perron kernel, Gaussian contour shift, Soundararajan (2009) &amp; Harper (2013) bounds</td>
+                <td class="num">5,277</td>
+                <td class="num">48</td>
+              </tr>
+              <tr>
+                <td><a href="/formalizations/?file=Kirila2020/GonekLandau.lean"><code>GonekLandau.lean</code></a></td>
+                <td>Perron-rectangle contour integration of $(\zeta'/\zeta)(s)x^s$ proving Gonek–Landau Lemma 5.1</td>
+                <td class="num">2,647</td>
+                <td class="num">18</td>
+              </tr>
+              <tr>
+                <td><a href="/formalizations/?file=Kirila2020/ZeroCountingRvM.lean"><code>ZeroCountingRvM.lean</code></a></td>
+                <td>Ordinate selection, rectangle argument principle, Riemann–von Mangoldt $N(T)$, unconditional <code>zetaZeroAt</code> &amp; <code>zetaCountUpTo</code></td>
+                <td class="num">1,986</td>
+                <td class="num">37</td>
+              </tr>
+              <tr>
+                <td><a href="/formalizations/?file=Kirila2020/ZetaPartialFraction.lean"><code>ZetaPartialFraction.lean</code></a></td>
+                <td>Borel–Carathéodory lemma, Blaschke–Jensen strip bound $O(\log T)$, Landau partial-fraction formula for $\zeta'/\zeta$</td>
+                <td class="num">1,686</td>
+                <td class="num">20</td>
+              </tr>
+              <tr>
+                <td><a href="/formalizations/?file=Kirila2020/ZetaZeroEnum.lean"><code>ZetaZeroEnum.lean</code></a></td>
+                <td>Continuation of $(s-1)\zeta(s)$, horizontal zero-free strip $|\operatorname{Im}(\rho)| \gt 3/2$, local isolation &amp; multiplicities</td>
+                <td class="num">1,188</td>
+                <td class="num">43</td>
+              </tr>
+              <tr>
+                <td><a href="/formalizations/?file=Kirila2020/MilinovichFromSoundararajan.lean"><code>MilinovichFromSoundararajan.lean</code></a></td>
+                <td>Soundararajan level-set moment engine proving integer-moment bounds without external Milinovich citations</td>
+                <td class="num">1,149</td>
+                <td class="num">11</td>
+              </tr>
+              <tr>
+                <td><a href="/formalizations/?file=Kirila2020/FunctionalEqChi.lean"><code>FunctionalEqChi.lean</code></a></td>
+                <td>Gauss partial-fraction digamma series $\psi(z)$, vertical-strip $\Gamma'/\Gamma$ bounds &amp; functional-equation $\chi$-symmetry</td>
+                <td class="num">770</td>
+                <td class="num">14</td>
+              </tr>
+              <tr>
+                <td><a href="/formalizations/?file=Kirila2020/Mertens.lean"><code>Mertens.lean</code></a></td>
+                <td>Chebyshev $\vartheta(x)$ bound, von Mangoldt partial summation, Mertens’ first and second theorems</td>
+                <td class="num">663</td>
+                <td class="num">16</td>
+              </tr>
+              <tr>
+                <td><a href="/formalizations/?file=Kirila2020/Main.lean"><code>Main.lean</code></a> + <a href="/formalizations/?file=Kirila2020DiscreteMoments.lean"><code>Entry</code></a></td>
+                <td>Unconditional <code>kirila2020CitedLiteratureImpl</code> and top-level Theorems 1.1, 1.2, and Corollary 1.3 from <code>RiemannHypothesis</code></td>
+                <td class="num">313</td>
+                <td class="num">9</td>
+              </tr>
+              <tr class="highlight-row" style="font-weight:700;">
+                <td>Total Suite</td>
+                <td>Zero <code>sorry</code>, no custom axioms (<code>[propext, Classical.choice, Quot.sound]</code>)</td>
+                <td class="num">25,223</td>
+                <td class="num">395</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <pre class="lean-code"><code><span class="cm">-- Top-level synthesis (Kirila2020/Main.lean, lines 239–261)</span>
+<span class="cm">-- Parameterized solely over Mathlib's RiemannHypothesis</span>
+<span class="kw">theorem</span> <span class="fn">kirila2020_of_riemannHypothesis</span> (h_rh : _root_.RiemannHypothesis) :
+    (∀ k : <span class="tp">ℝ</span>, 0 &lt; k → ∃ T₁ C₁ : <span class="tp">ℝ</span>, Real.exp 1 &lt; T₁ ∧ 0 &lt; C₁ ∧
+      ∀ T : <span class="tp">ℝ</span>, T₁ ≤ T →
+        (zetaCountUpTo T : <span class="tp">ℝ</span>)⁻¹ *
+          (∑ ρ ∈ zetaZeroSetUpTo T, (zetaZeroMult ρ : <span class="tp">ℝ</span>) * (‖deriv riemannZeta ρ‖ ^ (2 * k))) ≤
+          C₁ * ((Real.log T) ^ (k * (k + 2)))) ∧
+    (∀ k : <span class="tp">ℝ</span>, 0 &lt; k → ∃ T₂ C₂ : <span class="tp">ℝ</span>, Real.exp 1 &lt; T₂ ∧ 0 &lt; C₂ ∧
+      ∀ T : <span class="tp">ℝ</span>, T₂ ≤ T → ∀ α : <span class="tp">ℂ</span>, ‖α‖ ≤ (Real.log T)⁻¹ →
+        (zetaCountUpTo T : <span class="tp">ℝ</span>)⁻¹ *
+          (∑ ρ ∈ zetaZeroSetUpTo T, (zetaZeroMult ρ : <span class="tp">ℝ</span>) * (‖riemannZeta (ρ + α)‖ ^ (2 * k))) ≤
+          C₂ * ((Real.log T) ^ (k ^ (2 : <span class="tp">ℕ</span>)))) ∧
+    (∀ k : <span class="tp">ℝ</span>, (1 / 2 : <span class="tp">ℝ</span>) ≤ k → ∀ ν : <span class="tp">ℕ</span>, ∃ T₃ C₃ : <span class="tp">ℝ</span>, Real.exp 1 &lt; T₃ ∧ 0 &lt; C₃ ∧
+      ∀ T : <span class="tp">ℝ</span>, T₃ ≤ T →
+        (zetaCountUpTo T : <span class="tp">ℝ</span>)⁻¹ *
+          (∑ ρ ∈ zetaZeroSetUpTo T,
+            (zetaZeroMult ρ : <span class="tp">ℝ</span>) * (‖iteratedDeriv ν riemannZeta ρ‖ ^ (2 * k))) ≤
+          ((ν.factorial : <span class="tp">ℝ</span>) ^ (2 * k)) * C₃ * ((Real.log T) ^ (k * (k + 2 * (ν : <span class="tp">ℝ</span>)))))</code></pre>
+
+      <h2>5. A Few Subtleties Caught by the Type-Checker</h2>
+
+      <p>
+        Writing out every implied constant and threshold in Lean turned up three small details that are easy to miss on paper:
+      </p>
+
+      <ol>
+        <li>
+          <strong>Counting Zeros with Multiplicity:</strong>
+          On paper, writing $\sum_{T \lt \gamma \le 2T} f(\rho)$ automatically means summing with multiplicity, even though $\zeta'(\rho)$ vanishes anyway if $\rho$ is a multiple zero. In Lean, however, indexing a sum over a naive <code>Finset ℝ</code> or <code>Finset ℂ</code> quietly drops multiplicities, which would break Landau’s explicit formula unless all zeros were known to be simple. Keeping the multiscale engine polymorphic over an index set <code>(Γ : Finset ι_z)</code> and specializing to <code>Finset.Ico (zetaCountUpTo T) (zetaCountUpTo (2 * T))</code> tracks multiplicities cleanly throughout, then folds back into explicit <code>zetaZeroMult ρ</code> weights in the final theorem statements.
+        </li>
+        <li>
+          <strong>A Tiny-$k$ Rounding Issue in Lemma 5.5 (<code>betaCap k</code>):</strong>
+          In Section 4 of the paper, the scale cutoff is set at $\beta_i \le e^{-1000k}$, which makes $2k - \frac{1}{420}\log(1/\beta_{j+1}) \le -\frac{8}{21}k$ work cleanly in Section 6.2. However, if $k$ is very close to $0$ (say $0 \lt k \lt 10^{-3}$), then $e^{-1000k}$ is larger than $\tfrac{1}{10}$, so the integer moment exponent $\lfloor (10\beta_{j+1})^{-1}\rfloor$ in Lemma 5.5 can round down to $0$. Capping the schedule at <code>betaCap k = Real.exp (-max 10 (1000 * k))</code> leaves all of the asymptotics intact while ensuring $(10\beta_{j+1})^{-1} \ge 1000$ for every $k \gt 0$.
+        </li>
+        <li>
+          <strong>Bounding Low-Lying Zeros Uniformly in $\alpha$ (<code>exists_zeta_ball_bound</code>):</strong>
+          Splitting $(0, T]$ into dyadic intervals $(2^{-i}T, 2^{1-i}T]$ leaves a fixed finite set of low-lying zeros below $2T_0$ where asymptotic estimates no longer apply. For $\zeta'(\rho)$ in Theorem 1.1, that finite prefix just contributes a constant. In Theorem 1.2, though, the shift $\alpha$ depends on $T$ ($|\alpha| \le (\log T)^{-1}$), so the summands $|\zeta(\rho + \alpha)|^{2k}$ still move around as $T$ changes. Because every nontrivial zero has imaginary part strictly greater than $\tfrac{3}{2}$, the closed disk of radius $\tfrac{1}{2}$ around each low-lying zero avoids the pole at $s = 1$, so continuity on a compact disk bounds that prefix uniformly once $T \ge e^2$.
+        </li>
+      </ol>
+
+      <div class="callout">
+        <strong>Source Files:</strong> You can browse the top-level file in the browser at <a href="/formalizations/?file=Kirila2020/Main.lean#L239"><code>Kirila2020/Main.lean</code></a> (or <a href="/formalizations/?file=Kirila2020DiscreteMoments.lean"><code>Kirila2020DiscreteMoments.lean</code></a>) along with all nine supporting modules in the <a href="/formalizations/">Lean 4 Source Viewer</a>, which also includes direct raw <code>.lean</code> file downloads. Everything compiles against Lean <code>v4.36.0</code> and Mathlib with zero <code>sorry</code>, zero warnings, and only Lean’s standard axioms (<code>[propext, Classical.choice, Quot.sound]</code>).
+      </div>
+    </article>
+  </main>
+
+  <footer id="contact" class="site-footer">
+    <div class="site-footer-inner">
+      <span>© Scott Kirila, Tokyo, Japan</span>
+      <div class="footer-links">
+        <a href="/">← Back to Home</a>
+        <a href="#contact" data-email-link="reveal" class="footer-icon-link"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m21 7-8.03 5.35a1.75 1.75 0 0 1-1.94 0L3 7"/></svg><span class="js-email-label">Email</span></a>
+        <a href="https://arxiv.org/search/math?searchtype=author&amp;query=Kirila,+S" target="_blank" rel="noopener" class="footer-icon-link"><svg viewBox="0 0 17.732 24.269" width="13" height="13" aria-hidden="true"><g><path d="M573.549,280.916l2.266,2.738,6.674-7.84c.353-.47.52-.717.353-1.117a1.218,1.218,0,0,0-1.061-.748h0a.953.953,0,0,0-.712.262Z" transform="translate(-566.984 -271.548)" fill="#bdb9b4"/><path d="M579.525,282.225l-10.606-10.174a1.413,1.413,0,0,0-.834-.5,1.09,1.09,0,0,0-1.027.66c-.167.4-.047.681.319,1.206l8.44,10.242h0l-6.282,7.716a1.336,1.336,0,0,0-.323,1.3,1.114,1.114,0,0,0,1.04.69A.992.992,0,0,0,571,293l8.519-7.92A1.924,1.924,0,0,0,579.525,282.225Z" transform="translate(-566.984 -271.548)" fill="#b31b1b"/><path d="M584.32,293.912l-8.525-10.275,0,0L573.53,280.9l-1.389,1.254a2.063,2.063,0,0,0,0,2.965l10.812,10.419a.925.925,0,0,0,.742.282,1.039,1.039,0,0,0,.953-.667A1.261,1.261,0,0,0,584.32,293.912Z" transform="translate(-566.984 -271.548)" fill="#bdb9b4"/></g></svg><span>arXiv</span></a>
+        <a href="https://scholar.google.com/citations?user=3XRdCGQAAAAJ&amp;hl=en" target="_blank" rel="noopener" class="footer-icon-link"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M12 3 1 9l11 6 9-4.91V17h2V9L12 3zm0 13.73L5 12.9v3.6c0 2.04 3.13 3.5 7 3.5s7-1.46 7-3.5v-3.6l-7 3.83z"/></svg><span>Scholar</span></a>
+        <a href="https://orcid.org/0000-0003-4379-1458" target="_blank" rel="noopener" class="footer-icon-link"><svg viewBox="0 0 256 256" width="13" height="13" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M128 0C57.3 0 0 57.3 0 128s57.3 128 128 128 128-57.3 128-128S198.7 0 128 0zM86.3 186.2H70.9V79.1h15.4v107.1zM78.6 67.3c-5.7 0-10.1-4.5-10.1-10.1 0-5.6 4.4-10.1 10.1-10.1s10.1 4.5 10.1 10.1c0 5.6-4.4 10.1-10.1 10.1zm122.1 65.5c0 33.7-22.4 53.4-56.8 53.4h-36.7V79.1h36.7c34.9 0 56.8 19.7 56.8 53.7zm-15.7 0c0-25.2-15.7-39.6-41.7-39.6h-20.7v79.2h20.7c26.2 0 41.7-14.5 41.7-39.6z"/></svg><span>ORCID</span></a>
+        <a href="https://github.com/scott-kirila" target="_blank" rel="noopener" class="footer-icon-link"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg><span>GitHub</span></a>
+        <a href="https://www.linkedin.com/in/scottkirila/" target="_blank" rel="noopener" class="footer-icon-link"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg><span>LinkedIn</span></a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Cumulative Empirical Densities on (0, T] for T = 10^2 .. 10^6
+    (function () {
+      const DATA = {"1e2":{"T":100,"nZeros":29,"llt":1.5272,"asympSd":0.8738,"zpMean":0.6009,"zpSd":0.3206,"zMean":-0.0143,"zSd":1.0073,"histZp":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1379,0.1379,1.2414,0.9655,1.1035,0.2759,0.1379,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"histZ":[0.0044,0.0051,0.0072,0.0091,0.0114,0.0149,0.0189,0.0245,0.0312,0.0404,0.0521,0.0673,0.0879,0.1158,0.1573,0.3308,0.3376,0.3585,0.4571,0.5759,0.4178,0.3466,0.3013,0.2119,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},"1e3":{"T":1000,"nZeros":649,"llt":1.9326,"asympSd":0.983,"zpMean":1.1954,"zpSd":0.4702,"zMean":-0.0013,"zSd":1.1859,"histZp":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0062,0.0678,0.2465,0.3883,0.7396,0.7273,0.7211,0.5794,0.3513,0.1541,0.0185,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"histZ":[0.0056,0.0073,0.0092,0.0124,0.014,0.0199,0.025,0.0336,0.0408,0.0541,0.0697,0.0914,0.1164,0.1487,0.1872,0.249,0.306,0.3403,0.3896,0.4028,0.3741,0.3251,0.272,0.2122,0.1537,0.084,0.0365,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},"1e4":{"T":10000,"nZeros":10142,"llt":2.2203,"asympSd":1.0536,"zpMean":1.5708,"zpSd":0.5873,"zMean":0.0018,"zSd":1.2722,"histZp":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0032,0.0012,0.0039,0.0106,0.0367,0.0801,0.1676,0.3542,0.5293,0.6515,0.6141,0.5833,0.4299,0.2974,0.1653,0.0647,0.0071,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"histZ":[0.0069,0.0083,0.0096,0.012,0.0177,0.0212,0.0285,0.0377,0.0476,0.0618,0.0808,0.1011,0.1283,0.1566,0.1994,0.2414,0.2906,0.3182,0.3541,0.3602,0.3417,0.3048,0.2614,0.2145,0.1517,0.1063,0.0683,0.0362,0.012,0.0008,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},"1e5":{"T":100000,"nZeros":138069,"llt":2.4435,"asympSd":1.1053,"zpMean":1.8438,"zpSd":0.6725,"zMean":0.0002,"zSd":1.331,"histZp":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0001,0.0001,0.0,0.0002,0.0006,0.0012,0.0021,0.0043,0.0102,0.0221,0.0528,0.1104,0.2029,0.3423,0.4778,0.5605,0.5792,0.5214,0.426,0.3143,0.1997,0.1134,0.0497,0.0089,0.0001,0.0,0.0,0.0,0.0,0.0,0.0],"histZ":[0.0079,0.009,0.0116,0.0144,0.0203,0.0252,0.0339,0.0401,0.0498,0.0601,0.0821,0.1043,0.1309,0.1679,0.2056,0.2456,0.2764,0.3128,0.3331,0.3328,0.3201,0.2981,0.2556,0.2006,0.1609,0.1093,0.0806,0.0489,0.0268,0.0119,0.0016,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},"1e6":{"T":1000000,"nZeros":1747146,"llt":2.6258,"asympSd":1.1458,"zpMean":2.0579,"zpSd":0.737,"zMean":-0.0015,"zSd":1.3811,"histZp":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0001,0.0001,0.0001,0.0002,0.0005,0.001,0.0021,0.004,0.0089,0.0185,0.0389,0.0758,0.1422,0.2411,0.359,0.4639,0.5252,0.5275,0.4785,0.3979,0.2978,0.201,0.1222,0.0643,0.0246,0.0044,0.0001,0.0,0.0,0.0,0.0],"histZ":[0.0075,0.0097,0.0119,0.0165,0.0204,0.0261,0.0349,0.041,0.0546,0.0678,0.0873,0.1081,0.1329,0.1687,0.2006,0.241,0.271,0.3015,0.32,0.3232,0.3118,0.2862,0.2488,0.2034,0.1627,0.1187,0.0846,0.0527,0.0329,0.0182,0.0072,0.0021,0.0002,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},"1e7":{"T":10000000,"nZeros":21136125,"llt":2.7799,"asympSd":1.179,"zpMean":2.2345,"zpSd":0.7868,"zMean":0.001,"zSd":1.4116,"histZp":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0001,0.0002,0.0004,0.0008,0.0017,0.0035,0.0074,0.0153,0.0309,0.0594,0.1087,0.1835,0.2803,0.3817,0.4624,0.5003,0.4896,0.4371,0.3598,0.2713,0.186,0.1159,0.0641,0.0293,0.0091,0.0011,0.0,0.0,0.0],"histZ":[0.0079,0.0103,0.0128,0.0166,0.0213,0.027,0.0346,0.0442,0.056,0.0712,0.0894,0.1121,0.1386,0.1691,0.2013,0.2358,0.2667,0.2935,0.3097,0.3121,0.3038,0.2791,0.2442,0.2051,0.164,0.1232,0.0882,0.0593,0.0371,0.0213,0.011,0.0047,0.0015,0.0002,0.0,0.0,0.0,0.0,0.0,0.0]},"1e8":{"T":100000000,"nZeros":248008021,"llt":2.9135,"asympSd":1.207,"zpMean":2.3844,"zpSd":0.8281,"zMean":0.0002,"zSd":1.4403,"histZp":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0001,0.0002,0.0003,0.0007,0.0015,0.0031,0.0064,0.013,0.0256,0.0485,0.0874,0.1471,0.2277,0.3195,0.4045,0.4617,0.4782,0.4532,0.3962,0.3206,0.2395,0.1642,0.1027,0.0578,0.0278,0.0103,0.0022,0.0001,0.0],"histZ":[0.0082,0.0106,0.0135,0.0173,0.0221,0.0283,0.0363,0.0458,0.0581,0.0735,0.092,0.1143,0.1404,0.1698,0.2015,0.2335,0.263,0.2871,0.3017,0.3045,0.2952,0.2734,0.2422,0.2043,0.1644,0.1259,0.0916,0.0632,0.0408,0.0247,0.0135,0.0067,0.0028,0.0008,0.0001,0.0,0.0,0.0,0.0,0.0]},"1e9":{"T":1000000000,"nZeros":2846541682,"llt":3.0313,"asympSd":1.2311,"zpMean":2.5145,"zpSd":0.8631,"zMean":0.0,"zSd":1.464,"histZp":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0001,0.0001,0.0003,0.0007,0.0014,0.0028,0.0057,0.0113,0.0219,0.0409,0.0729,0.1223,0.1906,0.2726,0.3556,0.4219,0.4568,0.4535,0.4161,0.3544,0.2807,0.2063,0.1398,0.0868,0.0488,0.0238,0.0093,0.0025,0.0003],"histZ":[0.0085,0.0109,0.0139,0.0179,0.0229,0.0292,0.0372,0.0473,0.0598,0.0753,0.094,0.1163,0.1419,0.1706,0.2012,0.2318,0.2598,0.2821,0.2957,0.2983,0.2893,0.2686,0.2389,0.2033,0.1651,0.1281,0.0947,0.0664,0.044,0.0273,0.0158,0.0083,0.0039,0.0015,0.0004,0.0001,0.0,0.0,0.0,0.0]}};
+      const LO = -4.5, HI = 5.5, NBINS = 40;
+      const BW = (HI - LO) / NBINS;
+      const X0 = 48, X1 = 724, Y_TOP = 12, Y_BASE = 188;
+      const Y_MAX = 1.30;
+      const TICK_FONT = "Inter,-apple-system,BlinkMacSystemFont,sans-serif";
+
+      const xOf = v => X0 + ((v - LO) / (HI - LO)) * (X1 - X0);
+      const yOf = d => Y_BASE - (Math.min(d, Y_MAX) / Y_MAX) * (Y_BASE - Y_TOP);
+
+      const svg = document.getElementById("hdSvg");
+      const statsBox = document.getElementById("hdStats");
+      const tabs = document.querySelectorAll("#hdTabs .tab-btn");
+      let curH = "1e9";
+
+      function renderTex(el, tex, fallback) {
+        if (!el) return;
+        if (window.katex && typeof window.katex.render === "function") {
+          try {
+            window.katex.render(tex, el, { throwOnError: false });
+            return;
+          } catch (_) {}
+        }
+        el.textContent = fallback;
+      }
+
+      function gaussPath(mu, sd) {
+        const inv = 1.0 / (Math.sqrt(2.0 * Math.PI) * sd);
+        const pts = [];
+        const steps = 160;
+        for (let s = 0; s <= steps; s++) {
+          const v = LO + (s / steps) * (HI - LO);
+          const d = inv * Math.exp(-0.5 * ((v - mu) / sd) * ((v - mu) / sd));
+          pts.push(`${xOf(v).toFixed(1)},${yOf(d).toFixed(1)}`);
+        }
+        return "M " + pts.join(" L ");
+      }
+
+      function renderHd() {
+        const w = DATA[curH];
+
+        if (statsBox) {
+          const nTex = w.nZeros.toString().replace(/\B(?=(\d{3})+(?!\d))/g, "{,}");
+          renderTex(
+            statsBox.querySelector("[data-hd-emp]"),
+            `\\text{zeros}\\;(n = ${nTex}):\\; \\hat{\\mu} = ${w.zpMean.toFixed(2)},\\; \\hat{\\sigma} = ${w.zpSd.toFixed(2)}`,
+            `zeros (n = ${w.nZeros.toLocaleString()}): mean = ${w.zpMean.toFixed(2)}, sd = ${w.zpSd.toFixed(2)}`
+          );
+          renderTex(
+            statsBox.querySelector("[data-hd-asymp]"),
+            `\\text{Hejhal asymp.}:\\; \\mu = ${w.llt.toFixed(2)},\\; \\sigma = ${w.asympSd.toFixed(2)}`,
+            `Hejhal asymp.: mean = ${w.llt.toFixed(2)}, sd = ${w.asympSd.toFixed(2)}`
+          );
+        }
+
+        let out = "";
+
+        // Horizontal gridlines & Y ticks
+        [0.3, 0.6, 0.9, 1.2].forEach(yt => {
+          const y = yOf(yt).toFixed(1);
+          out += `<line x1="${X0}" y1="${y}" x2="${X1}" y2="${y}" stroke="var(--svg-grid)" stroke-width="1"/>`;
+          out += `<text x="${X0 - 7}" y="${(parseFloat(y) + 3.5).toFixed(1)}" fill="var(--svg-muted)" font-family="${TICK_FONT}" font-size="10" text-anchor="end">${yt.toFixed(1)}</text>`;
+        });
+        out += `<text x="${X0 - 7}" y="${Y_BASE + 3.5}" fill="var(--svg-muted)" font-family="${TICK_FONT}" font-size="10" text-anchor="end">0</text>`;
+        out += `<text x="14" y="${0.5 * (Y_TOP + Y_BASE)}" fill="var(--svg-muted)" font-family="${TICK_FONT}" font-size="10" text-anchor="middle" transform="rotate(-90 14 ${0.5 * (Y_TOP + Y_BASE)})">Density</text>`;
+
+        // Reference line at v = 0
+        const xZero = xOf(0.0).toFixed(1);
+        out += `<line x1="${xZero}" y1="${Y_TOP}" x2="${xZero}" y2="${Y_BASE}" stroke="var(--svg-axis)" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="3 3"/>`;
+
+        const barW = ((X1 - X0) / NBINS).toFixed(2);
+
+        // Critical-line log|zeta(1/2 + it)| histogram on [0, T]
+        for (let b = 0; b < NBINS; b++) {
+          const d = w.histZ[b];
+          if (d <= 0) continue;
+          const x = (xOf(LO + b * BW) + 0.4).toFixed(1);
+          const y = yOf(d).toFixed(1);
+          const h = (Y_BASE - parseFloat(y)).toFixed(1);
+          out += `<rect x="${x}" y="${y}" width="${(parseFloat(barW) - 0.8).toFixed(1)}" height="${h}" fill="var(--svg-ref-fill)" fill-opacity="0.25" stroke="var(--svg-ref-fill)" stroke-opacity="0.48" stroke-width="0.7"/>`;
+        }
+
+        // Cumulative zero-ordinate log|zeta'(rho)| histogram on 0 < gamma <= T
+        for (let b = 0; b < NBINS; b++) {
+          const d = w.histZp[b];
+          if (d <= 0) continue;
+          const x = (xOf(LO + b * BW) + 0.4).toFixed(1);
+          const y = yOf(d).toFixed(1);
+          const h = (Y_BASE - parseFloat(y)).toFixed(1);
+          out += `<rect x="${x}" y="${y}" width="${(parseFloat(barW) - 0.8).toFixed(1)}" height="${h}" fill="var(--svg-bar-fill)" fill-opacity="0.30" stroke="var(--svg-bar-stroke)" stroke-opacity="0.82" stroke-width="0.85"/>`;
+        }
+
+        // Empirical mean vertical tick for log|zeta'(rho)|
+        const xMeanZp = xOf(w.zpMean).toFixed(1);
+        out += `<line x1="${xMeanZp}" y1="${Y_TOP + 8}" x2="${xMeanZp}" y2="${Y_BASE}" stroke="var(--svg-bar-stroke)" stroke-width="1.2" stroke-dasharray="4 3" stroke-opacity="0.8"/>`;
+
+        // Asymptotic Hejhal Gaussian N(log log T, 1/2 log log T)
+        out += `<path d="${gaussPath(w.llt, w.asympSd)}" fill="none" stroke="var(--svg-curve)" stroke-width="1.7" stroke-dasharray="5 4"/>`;
+
+        // X axis & ticks
+        out += `<line x1="${X0}" y1="${Y_BASE}" x2="${X1}" y2="${Y_BASE}" stroke="var(--svg-axis)" stroke-width="1"/>`;
+        for (let v = -4; v <= 5; v += 1) {
+          const x = xOf(v).toFixed(1);
+          const lbl = v < 0 ? `−${Math.abs(v)}` : `${v}`;
+          out += `<line x1="${x}" y1="${Y_BASE}" x2="${x}" y2="${Y_BASE + 4}" stroke="var(--svg-axis)" stroke-width="1"/>`;
+          out += `<text x="${x}" y="${Y_BASE + 17}" fill="var(--svg-muted)" font-family="${TICK_FONT}" font-size="10" text-anchor="middle">${lbl}</text>`;
+        }
+
+        svg.innerHTML = out;
+      }
+
+      window.addEventListener("load", renderHd);
+
+      tabs.forEach(btn => {
+        btn.addEventListener("click", () => {
+          curH = btn.getAttribute("data-h");
+          tabs.forEach(b => b.classList.toggle("active", b === btn));
+          renderHd();
+        });
+      });
+
+      renderHd();
+    })();
+  </script>
+</body>
+</html>

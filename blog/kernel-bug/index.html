@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Finding a Bug in Closed-Source Shader Kernels | Scott Kirila</title>
+  <meta name="description" content="Tracing a diverging PyTorch MPS language-model training run on Apple Silicon M2 down to a missing K - k bounds subtraction in MPSNDArrayMultiplyA14.metal via LLVM IR." />
+  <link rel="canonical" href="https://scott-kirila.github.io/blog/kernel-bug/" />
+  <meta property="og:site_name" content="Scott Kirila" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Finding a Bug in Closed-Source Shader Kernels | Scott Kirila" />
+  <meta property="og:description" content="Tracing a diverging PyTorch MPS language-model training run on Apple Silicon M2 down to a missing K - k bounds subtraction in MPSNDArrayMultiplyA14.metal via LLVM IR." />
+  <meta property="og:url" content="https://scott-kirila.github.io/blog/kernel-bug/" />
+  <meta property="og:image" content="https://scott-kirila.github.io/assets/img/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Finding a Bug in Closed-Source Shader Kernels | Scott Kirila" />
+  <meta name="twitter:description" content="Tracing a diverging PyTorch MPS language-model training run on Apple Silicon M2 down to a missing K - k bounds subtraction in MPSNDArrayMultiplyA14.metal via LLVM IR." />
+  <meta name="twitter:image" content="https://scott-kirila.github.io/assets/img/og-card.png" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=2" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader/400.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader/400-italic.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader/500.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader/500-italic.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter/400.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter/500.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter/600.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono/400.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono/500.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono/600.css" crossorigin="anonymous" />
+  <script>try{if(localStorage.getItem("sk-theme")==="light")document.documentElement.setAttribute("data-theme","light");}catch(_){}</script>
+  <link rel="stylesheet" href="/assets/css/site.css?v=20" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+  <script defer src="/assets/js/hero-shader.js?v=3"></script>
+  <script defer src="/assets/js/contact.js?v=9"></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <div class="site-nav-inner">
+      <a href="/" class="site-brand">Scott Kirila</a>
+      <div class="nav-links">
+        <a href="/#writing">Notes &amp; Lean 4</a>
+        <a href="/blog/" class="active">Blog</a>
+        <a href="/#research">Research</a>
+        <a href="/#publications">Publications</a>
+        <span class="nav-socials">
+          <a href="https://github.com/scott-kirila" target="_blank" rel="noopener" class="nav-icon-link" aria-label="GitHub" data-tooltip="GitHub"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg></a>
+          <a href="https://www.linkedin.com/in/scottkirila/" target="_blank" rel="noopener" class="nav-icon-link" aria-label="LinkedIn" data-tooltip="LinkedIn"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg></a>
+          <a href="https://arxiv.org/search/math?searchtype=author&amp;query=Kirila,+S" target="_blank" rel="noopener" class="nav-icon-link" aria-label="arXiv (math.NT)" data-tooltip="arXiv (math.NT)"><svg viewBox="0 0 17.732 24.269" width="16" height="16" aria-hidden="true"><g><path d="M573.549,280.916l2.266,2.738,6.674-7.84c.353-.47.52-.717.353-1.117a1.218,1.218,0,0,0-1.061-.748h0a.953.953,0,0,0-.712.262Z" transform="translate(-566.984 -271.548)" fill="#bdb9b4"/><path d="M579.525,282.225l-10.606-10.174a1.413,1.413,0,0,0-.834-.5,1.09,1.09,0,0,0-1.027.66c-.167.4-.047.681.319,1.206l8.44,10.242h0l-6.282,7.716a1.336,1.336,0,0,0-.323,1.3,1.114,1.114,0,0,0,1.04.69A.992.992,0,0,0,571,293l8.519-7.92A1.924,1.924,0,0,0,579.525,282.225Z" transform="translate(-566.984 -271.548)" fill="#b31b1b"/><path d="M584.32,293.912l-8.525-10.275,0,0L573.53,280.9l-1.389,1.254a2.063,2.063,0,0,0,0,2.965l10.812,10.419a.925.925,0,0,0,.742.282,1.039,1.039,0,0,0,.953-.667A1.261,1.261,0,0,0,584.32,293.912Z" transform="translate(-566.984 -271.548)" fill="#bdb9b4"/></g></svg></a>
+          <a href="#contact" class="nav-icon-link" data-email-link="nav" aria-label="Email" data-tooltip="Email"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m21 7-8.03 5.35a1.75 1.75 0 0 1-1.94 0L3 7"/></svg></a>
+          <span class="nav-theme-sep" aria-hidden="true"></span>
+          <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="Switch to light theme" data-tooltip="Light theme"><svg class="icon-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="icon-moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+        </span>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-hero-band">
+    <canvas id="heroShader" class="masthead-canvas" aria-hidden="true"></canvas>
+    <div class="page-hero-inner page-hero-blog">
+      <header class="distill-header">
+        <div class="kicker-row" style="justify-content:flex-start; margin-bottom:14px;">
+          <a href="/blog/" class="soft-badge" style="border-bottom:1px solid var(--border);">Blog</a>
+          <span>Practice</span>
+        </div>
+        <h1>Finding a Bug in Closed-Source Shader Kernels</h1>
+        <div class="distill-byline">
+          <div>
+            <div class="byline-label">Author</div>
+            <div class="byline-val">
+              <ul class="byline-list">
+                <li><a href="/">Scott Kirila</a></li>
+              </ul>
+            </div>
+          </div>
+          <div>
+            <div class="byline-label">Published</div>
+            <div class="byline-val">
+              <ul class="byline-list">
+                <li><time datetime="2026-08-26">August 26, 2026</time></li>
+              </ul>
+            </div>
+          </div>
+          <div>
+            <div class="byline-label">Category</div>
+            <div class="byline-val">
+              <ul class="byline-list">
+                <li>Practice</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </header>
+    </div>
+  </div>
+
+  <main class="container-blog page-body-after-hero">
+
+    <article class="distill-body">
+      <p>
+        I’ve been working through Sebastian Raschka’s <em>Build a Large Language Model (From Scratch)</em> recently and ran into a rather peculiar bug. Normally, I’d be running the notebooks on my Windows machine, which sports a modest NVIDIA card and gives me access to PyTorch’s CUDA backend. At the time, however, I only had my MacBook Pro (M2 Max) on hand, so I set PyTorch’s backend to <code>mps</code> (Metal Performance Shaders) to run inference and training on Apple Silicon’s integrated GPU.
+      </p>
+
+      <p>
+        For the first few chapters, everything behaved just as the book described. Once it came time to train the model, however, things went off the rails: the training loss decreased briefly, bottomed out, and then steadily diverged. Nothing had crashed, there were no <code>NaN</code>s anywhere in the logs, and my code followed the book closely, yet the text samples generated by the model had degenerated into strings of fifty consecutive commas.
+      </p>
+
+      <p>
+        I’d heard offhand that PyTorch’s MPS backend could be a little iffy, though I had never seen it misbehave myself. Switching over to the CPU would have been an easy enough way to keep moving through the book, of course, but at that point I wanted to know what was actually going wrong on the GPU. As it turned out, the culprit was far more specific than “MPS can be a little iffy”: it came down to a missing subtraction in the bounds check of one of Apple’s closed-source matrix multiplication kernels.
+      </p>
+
+      <p>
+        What follows walks through how we tracked the issue down, based on a joint debugging effort with Anthropic’s Fable 5.
+      </p>
+
+      <h2 id="isolating-the-faulty-operation">Isolating the Faulty Operation</h2>
+
+      <p>
+        As an initial sanity check, I ran the exact same notebook on the CPU, where training converged smoothly and agreed with the loss curves in the book. That ruled out a mistake in the model architecture or data pipeline and pointed directly at the GPU execution path. Narrowing things down further, I tried overfitting the model on a single batch using MPS. Normally, a small transformer can memorize a single batch after a few dozen steps, yet here the loss again bottomed out and began to diverge, suggesting that something was going wrong in the backward pass computing the gradients rather than in the training loop itself.
+      </p>
+
+      <p>
+        To see precisely where CPU and MPS parted ways, we can compare a single forward and backward pass across both backends with identical weights, the same input batch, a fixed random seed, and dropout disabled. Surprisingly, the forward pass on MPS matched the CPU to six decimal places, and in backpropagation even the gradient of the output layer’s weight matrix agreed. Upstream of the output layer, however, every gradient tensor was off by roughly $1500\%$ and pointed in a nearly orthogonal direction to the true gradient.
+      </p>
+
+      <p>
+        Seeing one gradient at the output layer succeed while the other failed turned out to be the key clue. To understand why, let’s write down the matrix products at the output head explicitly. Given a flattened batch of token embeddings $x$ of shape $512 \times 768$ and the vocabulary projection matrix $W$ of shape $50{,}257 \times 768$ (the vocabulary size by the embedding dimension), the forward pass computes logits as $x W^{\mathsf{T}}$. Letting $g$ denote the $512 \times 50{,}257$ gradient of the loss with respect to those logits, backpropagation evaluates two matrix multiplications:
+      </p>
+
+      $$\nabla W = g^{\mathsf{T}} x, \qquad \nabla x = g\,W.$$
+
+      <p>
+        Notice the inner dimension of each product, that is, the number of terms summed in each dot product. In $g^{\mathsf{T}} x$, each entry sums over $512$ terms, and the result on MPS is completely accurate. In $g\,W$, on the other hand, each entry sums over $50{,}257$ terms. Only this second product was corrupted, and by the chain rule its erroneous values immediately propagated into every earlier layer of the network. Evidently, something was breaking down whenever the inner dimension of a matrix multiplication grew sufficiently large.
+      </p>
+
+      <h3 id="ruling-out-pytorch">Ruling Out PyTorch</h3>
+
+      <p>
+        At this point, I fully expected to find a bug in PyTorch’s MPS backend wrapper. Testing the same multiplication across four consecutive PyTorch releases (from 2.9 through 2.13), however, produced <em>bit-for-bit identical</em> wrong outputs on MPS. Getting the exact same erroneous floats across four major releases doesn’t happen by coincidence, and it strongly suggested that the defect lived a layer deeper inside Apple’s Metal Performance Shaders framework, which supplies the underlying matrix multiplication kernels.
+      </p>
+
+      <p>
+        Checking PyTorch’s issue tracker confirmed that others had bumped into the same behavior: <a href="https://github.com/pytorch/pytorch/issues/177116" target="_blank" rel="noopener">Issue 177116</a> describes the same symptom for long inner dimensions, and a workaround landed in August that routes 2D matrix multiplications with a large inner dimension around MPS altogether in favor of PyTorch’s own Metal kernel.
+      </p>
+
+      <blockquote>
+        <p>
+          <strong><em>Note:</em></strong> <em>As of August 26, 2026, that workaround only applies to 2D <code>torch.mm</code> calls on M1 and M2 in PyTorch nightly builds; batched operations such as <code>torch.bmm</code> are not yet covered, and neither path is patched in the current stable release.</em>
+        </p>
+      </blockquote>
+
+      <p>
+        Workarounds are all well and good, of course, and switching to a nightly build (or running on CPU) would have been enough to get back to the book. Still, bypassing MPS didn’t explain <em>why</em> the native kernel was failing, so let’s dig one layer deeper.
+      </p>
+
+      <h2 id="probing-mpsgraph-directly">Probing MPSGraph Directly</h2>
+
+      <h3 id="a-sentinel-padding-test">A Sentinel-Padding Test</h3>
+
+      <p>
+        Behind the scenes, PyTorch’s MPS backend delegates matrix multiplications to Apple’s <code>MPSGraph</code> framework. To test <code>MPSGraph</code> in isolation without PyTorch in the loop, I wrote a small standalone program (which you can find <a href="https://gist.github.com/scott-kirila/0854ceb1bcbbcd1f7fb94858a3e70359" target="_blank" rel="noopener">here</a>) around the simplest non-trivial multiplication we could ask for: multiplying an $m \times K$ zero matrix $A$ by a $K \times n$ all-ones matrix $B$.
+      </p>
+
+      <p>
+        In exact arithmetic, $AB$ should vanish identically for any choice of dimensions. To detect whether the kernel was reading past the ends of its operands, I placed both matrices inside a single manually filled buffer with known non-zero sentinel values immediately following each matrix: padding set to $3$ after $A$, and padding set to $5$ after $B$:
+      </p>
+
+      $$\begin{array}{|c|c|c|c|} \hline A = \mathbf{0} & \text{padding} & B = \mathbf{1} & \text{padding} \\ m \times K & 3,\,3,\,3,\,\ldots & K \times n & 5,\,5,\,5,\,\ldots \\ \hline \end{array}$$
+
+      <p>
+        Running this test with $m = n = 25$ and $K = 40{,}000$ produces a telling result: every entry in the last row of $AB$ comes back as $480$. Factoring that number as $480 = 32 \times 3 \times 5$ tells us right away what the kernel did. After summing the $K$ legitimate terms along the final row of $A$ and each column of $B$, it continued reading $32$ elements past the end of $A$ (landing in our $3$-filled padding) and $32$ rows past the end of $B$ (landing in our $5$-filled padding), adding those $32$ extra products straight into the output.
+      </p>
+
+      <p>
+        Why did $480$ show up only in the last row here? Because $A$ is stored in row-major order, reading $32$ elements past the end of any earlier row $i &lt; m - 1$ simply reads the first $32$ entries of row $i + 1$ of $A$. In our test setup, row $i + 1$ happens to be all zeros, masking the overrun until the final row hits the sentinel buffer; for a general matrix $A$, however, <em>every</em> row picks up erroneous terms from the start of the next row. More precisely, rather than computing the true matrix product
+      </p>
+
+      $$c_{ij} = \sum_{k=0}^{K-1} a_{ik}\,b_{kj},$$
+
+      <p>
+        the kernel evaluates an overrun sum of the form
+      </p>
+
+      $$\tilde{c}_{ij} = \sum_{k=0}^{K-1} a_{ik}\,b_{kj} \;+\; \sum_{k=K}^{K+r-1} \tilde{a}_{ik}\,\tilde{b}_{kj},$$
+
+      <p>
+        where $r = 32$ when $m = n = 25$ and $K = 40{,}000$, and $\tilde{a}_{ik}, \tilde{b}_{kj}$ denote whatever floats happen to sit in memory at those out-of-bounds offsets.
+      </p>
+
+      <blockquote>
+        <p>
+          <strong><em>Note:</em></strong> <em>This also explains why a quick test in a fresh process typically passes. Newly allocated GPU memory is usually zero-initialized, in which case the trailing sum vanishes identically and everything looks fine. During a real training run, by contrast, PyTorch’s caching allocator continually reuses buffers previously occupied by other tensors, filling those trailing addresses with arbitrary non-zero data.</em>
+        </p>
+      </blockquote>
+
+      <h3 id="threadgroup-chunks-and-tile-overshoot">Threadgroup Chunks and Tile Overshoot</h3>
+
+      <p>
+        To see where an overrun of $r = 32$ elements comes from, we can intercept the Metal calls <code>MPSGraph</code> makes when launching its compute pipeline (hooking the <a href="https://developer.apple.com/documentation/metal/mtlcomputecommandencoder" target="_blank" rel="noopener">compute command encoder</a> and logging each <a href="https://developer.apple.com/documentation/metal/mtlcomputecommandencoder/dispatchthreadgroups(_:threadsperthreadgroup:)" target="_blank" rel="noopener">threadgroup dispatch</a>).
+      </p>
+
+      <p>
+        Logging those dispatches shows that <code>MPSGraph</code> splits a long inner dimension across two kernels: a first kernel computes partial products over equal-sized chunks of $K$, and a second reduction kernel sums the partials. In Metal, a compute kernel is launched over a three-dimensional grid of threadgroups, and here the count along the grid’s third axis — call it $N_z$ — is the number of chunks $K$ is divided into. Each chunk has a length $L$ rounded up to a multiple of $16$ (the tile width) so that $N_z L \ge K$. Whenever $K$ does not divide evenly into $N_z$ chunks of length $L$, the total span $N_z L$ overshoots $K$ by
+      </p>
+
+      $$r = N_z L - K$$
+
+      <p>
+        extra terms. Checking this relation against our sentinel-padding measurements across several matrix shapes gives an exact match in every case:
+      </p>
+
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>output shape ($m \times n$)</th>
+              <th class="num">$K$</th>
+              <th class="num">chunks ($N_z$)</th>
+              <th class="num">chunk length ($L$)</th>
+              <th class="num">overshoot ($N_z L - K$)</th>
+              <th class="num">measured extra terms</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>25 × 25</td>
+              <td class="num">32768</td>
+              <td class="num">1024</td>
+              <td class="num">32</td>
+              <td class="num">0</td>
+              <td class="num">0</td>
+            </tr>
+            <tr>
+              <td>25 × 25</td>
+              <td class="num">40000</td>
+              <td class="num">834</td>
+              <td class="num">48</td>
+              <td class="num">32</td>
+              <td class="num">32</td>
+            </tr>
+            <tr>
+              <td>25 × 25</td>
+              <td class="num">50000</td>
+              <td class="num">1042</td>
+              <td class="num">48</td>
+              <td class="num">16</td>
+              <td class="num">16</td>
+            </tr>
+            <tr>
+              <td>64 × 64</td>
+              <td class="num">50000</td>
+              <td class="num">125</td>
+              <td class="num">400</td>
+              <td class="num">0</td>
+              <td class="num">0</td>
+            </tr>
+            <tr>
+              <td>128 × 128</td>
+              <td class="num">50000</td>
+              <td class="num">32</td>
+              <td class="num">1568</td>
+              <td class="num">176</td>
+              <td class="num">176</td>
+            </tr>
+            <tr>
+              <td>256 × 768</td>
+              <td class="num">50257</td>
+              <td class="num">4</td>
+              <td class="num">12576</td>
+              <td class="num">47</td>
+              <td class="num">47</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        In every row where $r &gt; 0$, the final tile of the last chunk is never clipped at $K$. Conversely, when $L$ happens to divide $K$ evenly — as in the $K = 32{,}768$ row ($1024 \times 32 = 32{,}768$) or the $64 \times 64$ row at $K = 50{,}000$ ($125 \times 400 = 50{,}000$, since $N_z$ also depends on the output dimensions) — the overshoot $r$ is zero, leaving nothing to clip and producing the exact answer. That sensitivity to divisibility is another reason the failure can look intermittent at first glance.
+      </p>
+
+      <h2 id="inside-the-compiled-metal-kernel">Inside the Compiled Metal Kernel</h2>
+
+      <h3 id="a-threshold-at-32767">A Threshold at $2^{15} - 1$</h3>
+
+      <p>
+        If the kernel simply lacked boundary masking altogether, we would expect any non-divisible inner dimension $K$ to fail. Curiously, that isn’t what happens at smaller dimensions. With a $25 \times 25$ output, for example, $K = 4097$ dispatches $129$ chunks of length $32$ (an overshoot of $31$) and returns the exact result; likewise, $K = 20{,}000$ overshoots by $16$ and is handled properly.
+      </p>
+
+      <p>
+        Sweeping $K$ upward one integer at a time pinpoints the exact threshold where boundary clipping stops working:
+      </p>
+
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th class="num">$K$</th>
+              <th>$N_z \times L$</th>
+              <th class="num">overshoot ($r$)</th>
+              <th>result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="num">32766</td>
+              <td>1024 × 32 = 32768</td>
+              <td class="num">2</td>
+              <td>correct</td>
+            </tr>
+            <tr class="highlight-row">
+              <td class="num">32767</td>
+              <td>1024 × 32 = 32768</td>
+              <td class="num">1</td>
+              <td><strong>wrong by 1 term</strong></td>
+            </tr>
+            <tr>
+              <td class="num">32768</td>
+              <td>1024 × 32 = 32768</td>
+              <td class="num">0</td>
+              <td>correct (nothing to clip)</td>
+            </tr>
+            <tr class="highlight-row">
+              <td class="num">32769</td>
+              <td>1025 × 32 = 32800</td>
+              <td class="num">31</td>
+              <td><strong>wrong by 31 terms</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        Clipping works at $K = 32{,}766$ and fails starting at $K = 32{,}767 = 2^{15} - 1$, the largest value representable by a signed 16-bit integer (<code>short</code>). Seeing $2^{15} - 1$ emerge from an empirical test immediately suggests a 16-bit integer overflow somewhere in the bounds check. That guess turns out to be very close, though the actual mechanism is slightly more interesting: the bug lives not in an overflowing <code>short</code>, but in the code path designed to work around that 16-bit limit.
+      </p>
+
+      <h3 id="reading-the-llvm-ir">Reading the Kernel’s LLVM IR</h3>
+
+      <p>
+        Although Apple’s Metal frameworks are closed source, their compiled shaders ship inside the framework bundle as a Metal library archive containing embedded <a href="https://en.wikipedia.org/wiki/LLVM" target="_blank" rel="noopener">LLVM</a> bitcode. Apple’s Metal toolchain includes <code>opt</code>, the LLVM optimizer, which can disassemble that embedded bitcode back into readable LLVM IR (Intermediate Representation; see <a href="https://mcyoung.xyz/2023/08/01/llvm-ir/" target="_blank" rel="noopener">here</a> for a nice introduction). Disassembling the library reveals that our kernel is named <code>NDArrayMatrixMultiplyNNA14</code> (paired with an <code>_EdgeCase</code> sibling for awkward alignments), compiled from a source file named <code>MPSNDArrayMultiplyA14.metal</code> whose parameter struct still carries its original field names.
+      </p>
+
+      <p>
+        Inspecting the IR shows how each tile of $A$ and $B$ is fetched into threadgroup memory: the kernel calls an asynchronous 2D copy primitive that accepts a <em>source pointer</em>, a 2D <em>size</em>, and a 2D <em>offset</em>, automatically clamping the transfer to the source’s bounds whenever <code>offset + tile</code> exceeds <code>size</code>. That hardware bounds clamp is what normally masks off any overshoot on the final tile.
+      </p>
+
+      <p>
+        Crucially, the kernel invokes this copy primitive along two distinct branches selected by a compile-time specialization flag. While the host-side C++ dispatch logic that sets the flag is not part of the Metal bitcode, we can infer when each branch runs from the flag’s name and from the empirical cutoff at $K = 32{,}767$:
+      </p>
+
+      <ul>
+        <li>
+          <strong>The 16-bit offset path ($K \le 32{,}766$).</strong> The base pointer stays anchored at the start of the row, the size argument is passed as $(K, \text{rows})$, and the loop index $k$ is passed as the horizontal offset, cast through a <em>signed 16-bit integer</em> (<code>short</code>). Comparing the offset $k$ against the size $K$, the copy primitive determines that $K - k$ valid elements remain and clips the final tile properly, provided $k$ fits in a <code>short</code>.
+        </li>
+        <li>
+          <strong>The pointer-advanced path ($K \ge 32{,}767$).</strong> Because a signed 16-bit offset cannot represent $k \ge 32{,}767$, this path instead advances the source pointer itself by $k$ elements in full 64-bit pointer arithmetic and passes an offset of $0$. However, it still passes $(K, \text{rows})$ as the size argument.
+        </li>
+      </ul>
+
+      <p>
+        Once the two call sites are placed side by side, the bug becomes clear. Measured from a pointer that has already been advanced by $k$ elements, the number of valid elements remaining in the row is $K - k$, not $K$. Passing an offset of $0$ alongside a size of $K$ tells the copy primitive that $K$ valid elements still lie ahead of the shifted pointer. Since $K \ge 32{,}767$ is always strictly larger than a tile width, the clamp condition is never triggered and the final tile is copied in full. Passing $(K - k, \text{rows})$ as the remaining size on the pointer-advanced branch would have prevented the overrun entirely.
+      </p>
+
+      <h3 id="tracing-the-boundary-arithmetic">Tracing the Boundary Arithmetic</h3>
+
+      <p>
+        Let’s check this mechanism against three of our measured cases to see how the arithmetic plays out in detail:
+      </p>
+
+      <ul>
+        <li>
+          <strong>$K = 32{,}766$ ($1024$ chunks of $32$).</strong> Execution stays on the 16-bit offset path. On the final tile starting at $k = 1023 \times 32 = 32{,}736$, the copy primitive receives an offset of $32{,}736$ and a total size of $32{,}766$, leaving $32{,}766 - 32{,}736 = 30$ valid elements. It therefore copies $30$ elements and masks the remaining $2$ lanes, matching our measurement of zero overrun.
+        </li>
+        <li>
+          <strong>$K = 32{,}767$ ($1024$ chunks of $32$).</strong> Crossing the threshold switches to the pointer-advanced path. On the final tile at $k = 32{,}736$, valid indices run from $32{,}736$ through $32{,}766$, so only $K - k = 31$ elements actually remain. Advancing the pointer to $k = 32{,}736$ with offset $0$ and size $32{,}767$, however, tells the clamp that $32{,}767 &gt; 32$ elements remain; all $32$ lanes are copied, pulling out-of-bounds element $32{,}767$ into the dot product and producing the single extra term we measured.
+        </li>
+        <li>
+          <strong>$K = 40{,}000$ ($834$ chunks of $48$, for $25 \times 25$).</strong> The final chunk starts at $k = 833 \times 48 = 39{,}984$ and spans indices $39{,}984$ through $40{,}031$, of which only $40{,}000 - 39{,}984 = 16$ exist. Because the primitive is told $40{,}000$ elements remain beyond the shifted pointer, the entire $48$-element chunk is copied unmasked, reading $32$ elements past the end of each operand and yielding $32 \times 3 \times 5 = 480$ in our sentinel experiment.
+        </li>
+      </ul>
+
+      <p>
+        Notice also why interior tiles on the large-dimension path work without trouble: the 64-bit pointer arithmetic lands on the right address, and interior tiles require no clamping because at least one full tile of valid data genuinely lies ahead of them. Only the final tile at the boundary of $K$ depends on the clamp, which is why the kernel’s output is <em>almost</em> right: every dot product contains the exact sum over $0 \le k &lt; K$, plus a small tail of out-of-bounds products.
+      </p>
+
+      <h2 id="wrapping-up">Wrapping Up</h2>
+
+      <p>
+        At first blush, picking up $32$ or $47$ extra terms out of $50{,}257$ doesn’t sound catastrophic. In a live training run, though, those stray reads pull in whatever values happen to sit in adjacent memory, such as other activations, optimizer buffers, or intermediate tensors whose entries can easily be orders of magnitude larger than individual weight-gradient products. In my language-model run, those $47$ extra terms inflated the norm of $\nabla x$ fifteen-fold and rotated it nearly orthogonal to the true gradient, which was more than enough for AdamW to steer the model straight into fifty commas of gibberish.
+      </p>
+
+      <p>
+        One saving grace is that the bug’s scope is fairly narrow. Judging by the <code>A14</code> kernel family and tests on newer Apple Silicon, it appears to affect only M1 and M2 GPUs (M3 and later chips use different matrix multiplication kernels). Even on M1 and M2, it requires an inner dimension $K \ge 32{,}767$ that doesn’t divide evenly into the dispatched chunk length, along with both outer dimensions at least $16$. During inference, inner dimensions are typically the model’s hidden dimension or MLP width, so local models rarely cross that threshold; during training, however, it triggers the moment a large vocabulary becomes the inner dimension of $\nabla x = g\,W$ at the output layer.
+      </p>
+
+      <p>
+        I’ve filed a report with Apple (<code>FB24518264</code>) including the standalone reproducer and the LLVM IR excerpt comparing the two tile-copy call sites. Since writing the original version of this post, I also submitted a small PyTorch pull request (<a href="https://github.com/pytorch/pytorch/pull/195012" target="_blank" rel="noopener">PR #195012</a>) extending the existing Metal fallback to batched matrix multiplications while tightening the cutoff to $K \ge 32{,}767$, though it hasn’t seen much movement so far. Until a fix lands upstream, if you find yourself training a model with a large vocabulary on an M1 or M2 Mac and the loss suddenly diverges without a single <code>NaN</code> in sight, your training loop is probably fine; it may just be running into a missing subtraction a few layers down the stack.
+      </p>
+
+      <nav class="post-nav" aria-label="Blog post navigation">
+        <a href="/blog/shader-randomness-2/" class="post-nav-link">
+          <span class="post-nav-label">← Older Post</span>
+          <span class="post-nav-title">Shader Randomness: Part 2</span>
+        </a>
+        <a href="/blog/" class="post-nav-link" style="text-align:right; align-items:flex-end;">
+          <span class="post-nav-label">Archive →</span>
+          <span class="post-nav-title">All Blog Posts</span>
+        </a>
+      </nav>
+    </article>
+  </main>
+
+  <footer id="contact" class="site-footer">
+    <div class="site-footer-inner">
+      <span>© Scott Kirila, Tokyo, Japan</span>
+      <div class="footer-links">
+        <a href="/blog/">Blog</a>
+        <a href="#contact" data-email-link="reveal" class="footer-icon-link"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m21 7-8.03 5.35a1.75 1.75 0 0 1-1.94 0L3 7"/></svg><span class="js-email-label">Email</span></a>
+        <a href="https://arxiv.org/search/math?searchtype=author&amp;query=Kirila,+S" target="_blank" rel="noopener" class="footer-icon-link"><svg viewBox="0 0 17.732 24.269" width="13" height="13" aria-hidden="true"><g><path d="M573.549,280.916l2.266,2.738,6.674-7.84c.353-.47.52-.717.353-1.117a1.218,1.218,0,0,0-1.061-.748h0a.953.953,0,0,0-.712.262Z" transform="translate(-566.984 -271.548)" fill="#bdb9b4"/><path d="M579.525,282.225l-10.606-10.174a1.413,1.413,0,0,0-.834-.5,1.09,1.09,0,0,0-1.027.66c-.167.4-.047.681.319,1.206l8.44,10.242h0l-6.282,7.716a1.336,1.336,0,0,0-.323,1.3,1.114,1.114,0,0,0,1.04.69A.992.992,0,0,0,571,293l8.519-7.92A1.924,1.924,0,0,0,579.525,282.225Z" transform="translate(-566.984 -271.548)" fill="#b31b1b"/><path d="M584.32,293.912l-8.525-10.275,0,0L573.53,280.9l-1.389,1.254a2.063,2.063,0,0,0,0,2.965l10.812,10.419a.925.925,0,0,0,.742.282,1.039,1.039,0,0,0,.953-.667A1.261,1.261,0,0,0,584.32,293.912Z" transform="translate(-566.984 -271.548)" fill="#bdb9b4"/></g></svg><span>arXiv</span></a>
+        <a href="https://scholar.google.com/citations?user=3XRdCGQAAAAJ&amp;hl=en" target="_blank" rel="noopener" class="footer-icon-link"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M12 3 1 9l11 6 9-4.91V17h2V9L12 3zm0 13.73L5 12.9v3.6c0 2.04 3.13 3.5 7 3.5s7-1.46 7-3.5v-3.6l-7 3.83z"/></svg><span>Scholar</span></a>
+        <a href="https://orcid.org/0000-0003-4379-1458" target="_blank" rel="noopener" class="footer-icon-link"><svg viewBox="0 0 256 256" width="13" height="13" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M128 0C57.3 0 0 57.3 0 128s57.3 128 128 128 128-57.3 128-128S198.7 0 128 0zM86.3 186.2H70.9V79.1h15.4v107.1zM78.6 67.3c-5.7 0-10.1-4.5-10.1-10.1 0-5.6 4.4-10.1 10.1-10.1s10.1 4.5 10.1 10.1c0 5.6-4.4 10.1-10.1 10.1zm122.1 65.5c0 33.7-22.4 53.4-56.8 53.4h-36.7V79.1h36.7c34.9 0 56.8 19.7 56.8 53.7zm-15.7 0c0-25.2-15.7-39.6-41.7-39.6h-20.7v79.2h20.7c26.2 0 41.7-14.5 41.7-39.6z"/></svg><span>ORCID</span></a>
+        <a href="https://github.com/scott-kirila" target="_blank" rel="noopener" class="footer-icon-link"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg><span>GitHub</span></a>
+        <a href="https://www.linkedin.com/in/scottkirila/" target="_blank" rel="noopener" class="footer-icon-link"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg><span>LinkedIn</span></a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

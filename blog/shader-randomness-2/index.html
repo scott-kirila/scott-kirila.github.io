@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shader Randomness: Part 2 | Scott Kirila</title>
+  <meta name="description" content="Putting fract(alpha * sin(n)) into practice in GLSL shaders: single-precision float limits on alpha, 1D-to-2D mappings (linear, Cantor pairing, Z-order bit interleaving), value noise, and gradient noise." />
+  <link rel="canonical" href="https://scott-kirila.github.io/blog/shader-randomness-2/" />
+  <meta property="og:site_name" content="Scott Kirila" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Shader Randomness: Part 2 | Scott Kirila" />
+  <meta property="og:description" content="Putting fract(alpha * sin(n)) into practice in GLSL shaders: single-precision float limits on alpha, 1D-to-2D mappings (linear, Cantor pairing, Z-order bit interleaving), value noise, and gradient noise." />
+  <meta property="og:url" content="https://scott-kirila.github.io/blog/shader-randomness-2/" />
+  <meta property="og:image" content="https://scott-kirila.github.io/assets/img/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Shader Randomness: Part 2 | Scott Kirila" />
+  <meta name="twitter:description" content="Putting fract(alpha * sin(n)) into practice in GLSL shaders: single-precision float limits on alpha, 1D-to-2D mappings (linear, Cantor pairing, Z-order bit interleaving), value noise, and gradient noise." />
+  <meta name="twitter:image" content="https://scott-kirila.github.io/assets/img/og-card.png" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=2" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader/400.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader/400-italic.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader/500.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader/500-italic.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter/400.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter/500.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter/600.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono/400.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono/500.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono/600.css" crossorigin="anonymous" />
+  <script>try{if(localStorage.getItem("sk-theme")==="light")document.documentElement.setAttribute("data-theme","light");}catch(_){}</script>
+  <link rel="stylesheet" href="/assets/css/site.css?v=20" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+  <script defer src="/assets/js/hero-shader.js?v=3"></script>
+  <script defer src="/assets/js/contact.js?v=9"></script>
+  <script defer src="/assets/js/shader-part2-widgets.js?v=4"></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <div class="site-nav-inner">
+      <a href="/" class="site-brand">Scott Kirila</a>
+      <div class="nav-links">
+        <a href="/#writing">Notes &amp; Lean 4</a>
+        <a href="/blog/" class="active">Blog</a>
+        <a href="/#research">Research</a>
+        <a href="/#publications">Publications</a>
+        <span class="nav-socials">
+          <a href="https://github.com/scott-kirila" target="_blank" rel="noopener" class="nav-icon-link" aria-label="GitHub" data-tooltip="GitHub"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg></a>
+          <a href="https://www.linkedin.com/in/scottkirila/" target="_blank" rel="noopener" class="nav-icon-link" aria-label="LinkedIn" data-tooltip="LinkedIn"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg></a>
+          <a href="https://arxiv.org/search/math?searchtype=author&amp;query=Kirila,+S" target="_blank" rel="noopener" class="nav-icon-link" aria-label="arXiv (math.NT)" data-tooltip="arXiv (math.NT)"><svg viewBox="0 0 17.732 24.269" width="16" height="16" aria-hidden="true"><g><path d="M573.549,280.916l2.266,2.738,6.674-7.84c.353-.47.52-.717.353-1.117a1.218,1.218,0,0,0-1.061-.748h0a.953.953,0,0,0-.712.262Z" transform="translate(-566.984 -271.548)" fill="#bdb9b4"/><path d="M579.525,282.225l-10.606-10.174a1.413,1.413,0,0,0-.834-.5,1.09,1.09,0,0,0-1.027.66c-.167.4-.047.681.319,1.206l8.44,10.242h0l-6.282,7.716a1.336,1.336,0,0,0-.323,1.3,1.114,1.114,0,0,0,1.04.69A.992.992,0,0,0,571,293l8.519-7.92A1.924,1.924,0,0,0,579.525,282.225Z" transform="translate(-566.984 -271.548)" fill="#b31b1b"/><path d="M584.32,293.912l-8.525-10.275,0,0L573.53,280.9l-1.389,1.254a2.063,2.063,0,0,0,0,2.965l10.812,10.419a.925.925,0,0,0,.742.282,1.039,1.039,0,0,0,.953-.667A1.261,1.261,0,0,0,584.32,293.912Z" transform="translate(-566.984 -271.548)" fill="#bdb9b4"/></g></svg></a>
+          <a href="#contact" class="nav-icon-link" data-email-link="nav" aria-label="Email" data-tooltip="Email"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m21 7-8.03 5.35a1.75 1.75 0 0 1-1.94 0L3 7"/></svg></a>
+          <span class="nav-theme-sep" aria-hidden="true"></span>
+          <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="Switch to light theme" data-tooltip="Light theme"><svg class="icon-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="icon-moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+        </span>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-hero-band">
+    <canvas id="heroShader" class="masthead-canvas" aria-hidden="true"></canvas>
+    <div class="page-hero-inner page-hero-blog">
+      <header class="distill-header">
+        <div class="kicker-row" style="justify-content:flex-start; margin-bottom:14px;">
+          <a href="/blog/" class="soft-badge" style="border-bottom:1px solid var(--border);">Blog</a>
+          <span>Practice</span>
+        </div>
+        <h1>Shader Randomness: Part 2</h1>
+        <div class="distill-byline">
+          <div>
+            <div class="byline-label">Author</div>
+            <div class="byline-val">
+              <ul class="byline-list">
+                <li><a href="/">Scott Kirila</a></li>
+              </ul>
+            </div>
+          </div>
+          <div>
+            <div class="byline-label">Published</div>
+            <div class="byline-val">
+              <ul class="byline-list">
+                <li><time datetime="2025-10-12">October 12, 2025</time></li>
+              </ul>
+            </div>
+          </div>
+          <div>
+            <div class="byline-label">Category</div>
+            <div class="byline-val">
+              <ul class="byline-list">
+                <li>Practice</li>
+              </ul>
+            </div>
+          </div>
+        <div>
+          <div class="byline-label">Series</div>
+          <div class="byline-val">
+            <ul class="byline-list">
+              <li>Part 2 of 2</li>
+              <li class="byline-sub"><a href="/blog/shader-randomness/">← Read Part 1</a></li>
+            </ul>
+          </div>
+        </div>
+        </div>
+      </header>
+    </div>
+  </div>
+
+  <main class="container-blog page-body-after-hero">
+
+    <article class="distill-body">
+      <p>
+        In the <a href="/blog/shader-randomness/">first part of this series</a>, we examined a particular function frequently used in <a href="https://www.shadertoy.com/" target="_blank" rel="noopener">ShaderToy</a> examples to generate pseudorandom values and mathematically proved <em>why</em> it can be used for this purpose. The function in question is defined as
+      </p>
+
+      $$\operatorname{rand}(n)=\operatorname{fract}(\alpha \sin(n)),$$
+
+      <p>
+        where $\alpha$ is a large real number. Previously, we called this function simply $f$, but now that we've established its pseudo-randomness, we can confidently call it something that reflects its random nature. This time, let's move from more theoretical considerations and focus on using this function in practice. However, to do so, we first need to decide on a value for $\alpha$. How "large" is large enough? Are all large values equally good? Answers to questions like this are essentially empirical, so let's pick some and see for ourselves. If you recall from the previous article, the distribution corresponding to $\alpha=10^3$ looked relatively uniform, so we'll start there.
+      </p>
+
+      <h2 id="1d-randomness">1D Randomness</h2>
+
+      <p>
+        First, we need to decide on our setup. Our function theoretically expects integer inputs. To get some, we can scale $\operatorname{UV}$-coordinates, which are between $0$ and $1$, to a much larger range by multiplying by a natural number of our choosing and then taking the <code>floor</code> of each coordinate, say
+      </p>
+
+      $$\operatorname{(x,y)} = \operatorname{floor}(1280 * \operatorname{UV}).$$
+
+      <p>
+        Here, I've chosen our scaling factor to match the viewport's maximum dimension in pixels in ShaderToy — $1280 \times 720$ on my M2 MacBook, but it will depend on your machine. These $x$-coordinates take all integer values in the range $[0, 1279]$ and similarly for $y$-coordinates in $[0, 719]$. Let's pick an axis, say $x$, and mark the pixels where $\operatorname{rand}(x)$ is less than $0.5$ or not, an event which should happen about half of the time.
+      </p>
+
+      <pre class="code-block"><code>#define ALPHA 1e3
+#define SCALE 1280.0
+
+float rand(float n)
+{
+    return fract(ALPHA * sin(n));
+}
+
+void main(out vec4 fragColor, in vec2 fragCoord)
+{
+    vec2 UV = fragCoord / iResolution.xy;
+
+    // Scale
+    vec2 xy = floor(SCALE * UV);
+
+    // Randomize
+    float val = rand(xy.x);
+
+    // val &lt; 0.5 -&gt; Black
+    // val &gt; 0.5 -&gt; White
+    float randSign = step(0.5, val);
+
+    fragColor = vec4(vec3(randSign), 1.0);
+}</code></pre>
+
+      <p>
+        Running the above creates the following barcode-like image:
+      </p>
+
+      <div class="widget-box compact-strip">
+        <div class="shader-canvas-wrap pixelated">
+          <canvas id="p2Canvas1e3" width="1280" height="176"></canvas>
+        </div>
+        <div class="widget-meta-foot">
+          <span>GLSL float32: $\alpha = 10^3$, $\operatorname{SCALE} = 1280$</span>
+          <span>white columns ($\ge 0.5$): 639 / 1280 (49.9%)</span>
+        </div>
+      </div>
+
+      <p>
+        Okay, that's not bad, but some of the vertical bands look a bit too evenly spaced. We know from the previous article that increasing $\alpha$ should bring us closer to true randomness, so let's square our current value and take $\alpha = 10^6$:
+      </p>
+
+      <div class="widget-box compact-strip">
+        <div class="shader-canvas-wrap pixelated">
+          <canvas id="p2Canvas1e6" width="1280" height="176"></canvas>
+        </div>
+        <div class="widget-meta-foot">
+          <span>GLSL float32: $\alpha = 10^6$, $\operatorname{SCALE} = 1280$</span>
+          <span>white columns ($\ge 0.5$): 659 / 1280 (51.5%)</span>
+        </div>
+      </div>
+
+      <p>
+        Looking better! Can we push this even further, say $\alpha=10^9$?
+      </p>
+
+      <div class="widget-box" id="p2BarExplorer">
+        <div class="widget-bar">
+          <div class="widget-controls">
+            <label class="widget-label" for="p2Alpha1DRange">
+              <span>$\alpha$:</span>
+              <input id="p2Alpha1DRange" class="widget-range" type="range" min="2" max="9" step="0.02" value="9" />
+              <span id="p2Alpha1DVal" class="widget-val">$10^9$</span>
+            </label>
+          </div>
+          <div class="ctrl-group">
+            <span class="ctrl-tag">Presets</span>
+            <div class="seg-group" id="p2Alpha1DPills">
+              <button type="button" class="seg-btn" data-alpha="1000">$10^3$</button>
+              <button type="button" class="seg-btn" data-alpha="100000">$10^5$</button>
+              <button type="button" class="seg-btn" data-alpha="1000000">$10^6$</button>
+              <button type="button" class="seg-btn" data-alpha="8388608">$2^{23}$</button>
+              <button type="button" class="seg-btn" data-alpha="100000000">$10^8$</button>
+              <button type="button" class="seg-btn active" data-alpha="1000000000">$10^9$</button>
+            </div>
+          </div>
+        </div>
+        <div class="shader-canvas-wrap pixelated">
+          <canvas id="p2Canvas1e9" width="1280" height="196"></canvas>
+        </div>
+        <div class="widget-meta-foot">
+          <span id="p2Alpha1DStat">non-integer $\operatorname{fract}(\alpha \sin x)$: 3 / 1280 cols (0.2%) | white ($\ge 0.5$): 3 / 1280 (0.2%)</span>
+        </div>
+      </div>
+
+      <p>
+        Wait, what? This doesn't look random at all! What just happened?
+      </p>
+
+      <h3 id="precision-to-be-precise">Precision, To Be Precise</h3>
+
+      <p>
+        Let's take a step back for a moment. What happened here was that we crossed a threshold in <a href="https://en.wikipedia.org/wiki/Single-precision_floating-point_format#Precision_limitations_on_decimal_values_(between_1_and_16777216)" target="_blank" rel="noopener">floating-point precision</a>. According to the link, the product $\alpha \sin(x)$ rounds to <em>integers</em> unless its magnitude is smaller than approximately $2^{23}$. Since we took $\alpha = 10^9\approx 2^{29.9}$, that only happens when $|\sin(x)|$ is smaller than $2^{-6.9}\approx 0.0084$, which has roughly a 0.5% chance of happening based on $\sin(x)$ approximately following the $\operatorname{Arcsin}(-1, 1)$ distribution. That amounts to roughly 6 pixels horizontally, and for everything else we're actually feeding an <em>integer</em> into $\operatorname{fract}$. This results in a value of $0$, hence a nearly fully black image. While still just a heuristic, it explains <em>why</em> we're only seeing so few white lines.
+      </p>
+
+      <p>
+        To sum up, limitations on single-precision floating point numbers are drowning out any potential random behavior by forcing $\sin(x)$ to be <em>minuscule</em> in size, a rare occurrence. Thus, we have a clear upper bound on how large $\alpha$ should be, namely less than $2^{23}=8{,}388{,}608$ to capture at least some of the basic behavior of the sine function. At the same time, taking $\alpha$ too small might not be random enough, forcing us to find some middle ground between the lower and upper extremes. Since $10^3$ might be sufficient but $10^7$ is definitely too large, let's settle for something in the middle, on the order of $10^5$.
+      </p>
+
+      <h2 id="from-1d-to-2d">From 1D To 2D</h2>
+
+      <p>
+        One-dimensional randomness is undoubtedly useful, but what if we want to use it in a 2D texture or a post-processing effect? We'd need a way of extending our 1D function to 2D space. Luckily, there are numerous ways we can do so, though each approach typically comes with trade-offs.
+      </p>
+
+      <h3 id="linear-map">Linear Map</h3>
+
+      <p>
+        A prevalent option is mapping $\mathbb{R}^2$ onto $\mathbb{R}$ via the linear function
+      </p>
+
+      $$\operatorname{xy} \mapsto A \operatorname{x} + B \operatorname{y}$$
+
+      <p>
+        for some positive constants $A$ and $B$ of our choosing. For example, the <a href="https://thebookofshaders.com/10/" target="_blank" rel="noopener">Book of Shaders</a> uses this map along with the parameters
+      </p>
+
+      $$\begin{aligned} \alpha &= 43758.545\textcolor{#dc2626}{3123}\\ \operatorname{SCALE} &= 10.0 \\ A &= 12.9898\\ B &= 78.233\end{aligned}$$
+
+      <p>
+        in its first 2D example.
+      </p>
+
+      <blockquote>
+        <p>
+          <strong><em>Note:</em></strong> <em>Removing the last four digits of this choice of $\alpha$ doesn't change the result, nor does adding more after them. This, too, is due to limitations on precision, since the computer cannot differentiate between this choice of $\alpha$ — which is between $2^{15}$ and $2^{16}$ — and other nearby values within some interval of length $2^{15-23}\approx 0.00391$.</em>
+        </p>
+      </blockquote>
+
+      <p>
+        This is a straightforward and practical approach at smaller scales. In fact, a generalization of the <a href="https://en.wikipedia.org/wiki/Equidistributed_sequence#Generalizations" target="_blank" rel="noopener">Equidistribution Theorem</a> implies that $\operatorname{rand}(Am + Bn)$ is still uniformly distributed modulo $1$, provided that the numbers $\{1, A, B\}$ are <a href="https://en.wikipedia.org/wiki/Rational_dependence" target="_blank" rel="noopener">rationally independent</a> (that is, they are inexpressable in terms of rational multiples of each other). In theory, although floating-point numbers are always rational, we can take $A$ and $B$ to be sufficiently close approximations of some rationally independent numbers, <a href="https://en.wikipedia.org/wiki/Algebraic_independence#Algebraic_independence_of_known_constants" target="_blank" rel="noopener">such as</a> $\pi$ and $e^{\pi}$.
+      </p>
+
+      <p>
+        However, choosing these parameters in practice is incredibly finicky, and every choice I've tested so far comes with geometric artifacts at larger scales. Allow me to illustrate this with an example. Take, for instance, what we get with the following parameters:
+      </p>
+
+      $$\begin{aligned} \alpha &= 50000.0 \\ \operatorname{SCALE} &= 500.0 \\ A &= 33.718 \\ B &= 52.112 \end{aligned}$$
+
+      <div class="widget-box" id="p2LinWidget">
+        <div class="widget-bar widget-bar-top">
+          <div class="widget-controls">
+            <label class="widget-label" for="p2LinScale">
+              <span>SCALE</span>
+              <input id="p2LinScale" class="widget-range" style="width:94px;" type="range" min="20" max="700" step="10" value="500" />
+              <span id="p2LinScaleVal" class="widget-val" style="min-width:2.4em;">500</span>
+            </label>
+            <label class="widget-label" for="p2LinA">
+              <span>$A$</span>
+              <input id="p2LinA" class="widget-range" style="width:90px;" type="range" min="1" max="95" step="0.05" value="33.718" />
+              <span id="p2LinAVal" class="widget-val" style="min-width:3.1em;">33.72</span>
+            </label>
+            <label class="widget-label" for="p2LinB">
+              <span>$B$</span>
+              <input id="p2LinB" class="widget-range" style="width:90px;" type="range" min="1" max="95" step="0.05" value="52.112" />
+              <span id="p2LinBVal" class="widget-val" style="min-width:3.1em;">52.11</span>
+            </label>
+          </div>
+        </div>
+        <div class="widget-bar">
+          <div class="ctrl-group">
+            <span class="ctrl-tag">Presets</span>
+            <div class="seg-group" id="p2LinPresets">
+              <button type="button" class="seg-btn active" data-a="33.718" data-b="52.112" data-alpha="50000">Article</button>
+              <button type="button" class="seg-btn" data-a="12.9898" data-b="78.233" data-alpha="43758.5453">Book of Shaders</button>
+              <button type="button" class="seg-btn" data-a="3.14159" data-b="23.14069" data-alpha="50000">$(\pi, e^\pi)$</button>
+            </div>
+          </div>
+          <label class="toggle-chip" id="p2LinZoomChip" for="p2LinZoomChk">
+            <input type="checkbox" id="p2LinZoomChk" />
+            <span class="toggle-box" aria-hidden="true"></span>
+            <span>2.5× Zoom</span>
+          </label>
+        </div>
+        <div class="shader-canvas-wrap pixelated">
+          <canvas id="p2CanvasLinear" width="1280" height="720"></canvas>
+        </div>
+      </div>
+
+      <p>
+        This produces an almost wave-like pattern. If you zoom in, you should be able to see the "crests" of these waves proceeding from left to right at a slight tilt. Where could this be coming from? Well, as it turns out, the function $\sin(Ax + By)$ happens to be periodic in <em>every</em> direction in the plane, albeit with the period depending on the direction. At larger scales, I imagine this periodicity manifests as "waves" or "ridges" due to resonance between different directions, though I would need to explore this further to be sure.
+      </p>
+
+      <h3 id="pairing-functions">Pairing Functions</h3>
+
+      <p>
+        Supposing we want to avoid periodic patterns, we could try a different map from 2D to 1D. One issue with the previous example is that any linear map from $\mathbb{R}^2$ to $\mathbb{R}$ cannot be <a href="https://en.wikipedia.org/wiki/Injective_function" target="_blank" rel="noopener">one-to-one</a>, hence multiple inputs produce the same output. One function that avoids this is the <a href="https://en.wikipedia.org/wiki/Pairing_function#Cantor_pairing_function" target="_blank" rel="noopener">Cantor pairing function</a> $\pi:\mathbb{N}\times\mathbb{N}\to\mathbb{N}$, a <a href="https://en.wikipedia.org/wiki/Bijection" target="_blank" rel="noopener">bijection</a> defined as
+      </p>
+
+      $$\pi(x,y) = \tfrac{1}{2} (x + y)(x + y + 1) + y$$
+
+      <p>
+        With the same parameters as before, using $\pi(xy.x, xy.y)$ as the input to $\operatorname{rand}$ produces the following:
+      </p>
+
+      <div class="widget-box" id="p2CantorWidget">
+        <div class="widget-bar">
+          <div class="widget-controls">
+            <label class="widget-label" for="p2CanScale">
+              <span>SCALE</span>
+              <input id="p2CanScale" class="widget-range" type="range" min="20" max="700" step="10" value="500" />
+              <span id="p2CanScaleVal" class="widget-val">500</span>
+            </label>
+          </div>
+          <label class="toggle-chip" id="p2CanZoomChip" for="p2CanZoomChk">
+            <input type="checkbox" id="p2CanZoomChk" />
+            <span class="toggle-box" aria-hidden="true"></span>
+            <span>Zoom upper-right corner</span>
+          </label>
+        </div>
+        <div class="shader-canvas-wrap pixelated">
+          <canvas id="p2CanvasCantor" width="1280" height="720"></canvas>
+        </div>
+      </div>
+
+      <p>
+        This is somewhat better than the previous example, but diagonal banding still appears, especially in the upper-right corner. Unfortunately, other pairing functions seem to produce similar effects at large scales. Nonetheless, I think it's worth mentioning as a parameter-free alternative to the previous example.
+      </p>
+
+      <h3 id="bit-interleaving">Bit Interleaving</h3>
+
+      <p>
+        A slightly more technical option is <a href="https://en.wikipedia.org/wiki/Z-order_curve#Coordinate_values" target="_blank" rel="noopener">bit interleaving</a>, which weaves the binary digits of two numbers together in an alternating fashion. The following <a href="https://graphics.stanford.edu/~seander/bithacks.html#InterleaveBMN" target="_blank" rel="noopener">implementation</a>, albeit a bit arcane, does the trick nicely:
+      </p>
+
+      <pre class="code-block"><code>// As described by Sean Eron Anderson (Stanford)
+uint interleave(uint M, uint N)
+{
+    // M = 0000 0000 abcd efgh
+    //  -&gt; 0a0b 0c0d 0e0f 0g0h
+    M = (M | (M &lt;&lt; 8)) &amp; 0x00FF00FFu;
+    M = (M | (M &lt;&lt; 4)) &amp; 0x0F0F0F0Fu;
+    M = (M | (M &lt;&lt; 2)) &amp; 0x33333333u;
+    M = (M | (M &lt;&lt; 1)) &amp; 0x55555555u;
+
+    // N = 0000 0000 ijkl mnop
+    //  -&gt; 0i0j 0k0l 0m0n 0o0p
+    N = (N | (N &lt;&lt; 8)) &amp; 0x00FF00FFu;
+    N = (N | (N &lt;&lt; 4)) &amp; 0x0F0F0F0Fu;
+    N = (N | (N &lt;&lt; 2)) &amp; 0x33333333u;
+    N = (N | (N &lt;&lt; 1)) &amp; 0x55555555u;
+
+    // M:      0a0b 0c0d 0e0f 0g0h
+    // N &lt;&lt; 1: i0j0 k0l0 m0n0 o0p0
+    // OR   -&gt; iajb kcld menf ogph
+
+    return M | (N &lt;&lt; 1);
+}</code></pre>
+
+      <div class="widget-box" id="p2BitWidget">
+        <div class="widget-bar">
+          <div class="ctrl-group">
+            <span class="ctrl-tag">Mapping</span>
+            <div class="seg-group" id="p2BitModePills">
+              <button type="button" class="seg-btn active" data-mode="3">Bit Interleaving</button>
+              <button type="button" class="seg-btn" data-mode="2">Cantor Pairing</button>
+              <button type="button" class="seg-btn" data-mode="1">Linear Map</button>
+            </div>
+          </div>
+          <div class="widget-controls">
+            <label class="widget-label" for="p2BitScale">
+              <span>SCALE</span>
+              <input id="p2BitScale" class="widget-range" type="range" min="20" max="700" step="10" value="500" />
+              <span id="p2BitScaleVal" class="widget-val">500</span>
+            </label>
+          </div>
+        </div>
+        <div class="shader-canvas-wrap pixelated">
+          <canvas id="p2CanvasBit" width="1280" height="720"></canvas>
+        </div>
+      </div>
+
+      <p>
+        Despite some apparent splotching or clustering (e.g., the lower-left corner), I'd say this looks pretty good, with the trade-off being just a few more shader instructions. Like the Cantor pairing function, this is also a bijection. However, unlike the other examples — both of which were polynomial expressions — this is <em>not</em> an algebraic function, which may explain why it avoids the geometric "banding" seen previously.
+      </p>
+
+      <blockquote>
+        <p>
+          <strong><em>Note:</em></strong> <em>One thing to keep in mind with this approach is that 32-bit precision restricts us to arguments less than $2^{16}=65{,}536$ (that is, 16 bits), since the interleaved result requires all 32 bits.</em>
+        </p>
+      </blockquote>
+
+      <h3 id="and-the-winner-is">And The Winner Is?</h3>
+
+      <p>
+        As always, the method you choose to map 1D randomness to 2D space is situational. Each has its upsides and downsides. At lower scales, the linear map is likely sufficient and likely results in fewer shader instructions. However, the question of whether a given choice of parameters $A$ and $B$ is "good" or not is awfully ambiguous, assuming you're not just copying someone else's code. I personally think the Cantor pairing function is also a decent choice at lower scales, avoiding such ambiguity at the cost of only a few more shader instructions.
+      </p>
+
+      <p>
+        I might be inclined to try bit interleaving at larger scales. Sure, we need to cast between <code>float</code> and <code>uint</code>, but the bit operations themselves are quick and inexpensive. Assuming we can afford it, a few more instructions seem like a reasonable price to pay for (potentially) more reliable randomness.
+      </p>
+
+      <h2 id="smooth-noise">Smooth Noise</h2>
+
+      <p>
+        Unlike the examples so far, spatial randomness in the real world behaves significantly differently from discrete white noise, instead blending smoothly between dark and light regions. There are numerous ways to achieve this, but we'll restrict ourselves to a simple example or two for now.
+      </p>
+
+      <h3 id="value-noise">Value Noise</h3>
+
+      <p>
+        <a href="https://en.wikipedia.org/wiki/Value_noise" target="_blank" rel="noopener">Value noise</a> is a relatively intuitive approach to producing smooth 2D noise based on what we've considered so far, being nothing more than a smooth interpolation between the discrete values in the $\operatorname{SCALE}\times \operatorname{SCALE}$ integer lattice. This interpolation is done in two steps: first, by morphing the local coordinates of each lattice section to ensure the final results patch together smoothly; and second, by interpolating the random values at the lattice points based on these morphed coordinates. As always, there are multiple ways to carry out either step.
+      </p>
+
+      <p>
+        A common choice for the first step is applying to each coordinate the <a href="https://en.wikipedia.org/wiki/Cubic_Hermite_spline#Representations" target="_blank" rel="noopener">Hermite basis function</a>
+      </p>
+
+      $$h_{01}(t)=t^2(3-2t),$$
+
+      <p>
+        a cubic polynomial with zero derivative at the endpoints of the interval $[0, 1]$, a feature which enables the "smooth patching" mentioned above.
+      </p>
+
+      <div class="widget-box" id="p2HermiteWidget">
+        <div class="widget-bar">
+          <div class="ctrl-group">
+            <span class="ctrl-tag">Basis</span>
+            <div class="seg-group" id="p2HermitePills">
+              <button type="button" class="seg-btn active" data-kind="cubic">Cubic</button>
+              <button type="button" class="seg-btn" data-kind="linear">Linear</button>
+              <button type="button" class="seg-btn" data-kind="quintic">Quintic</button>
+            </div>
+          </div>
+          <button type="button" class="action-btn" id="p2HermiteReroll" title="Generate new random lattice heights">
+            <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"></path>
+              <polyline points="13.5 2 13.5 5.2 10.3 5.2"></polyline>
+            </svg>
+            <span>Resample lattice</span>
+          </button>
+        </div>
+        <div id="p2HermiteHead" class="plot-stats" style="padding: 10px 16px 2px; justify-content: space-between; align-items: baseline;">
+          <span id="p2HermiteFormula">Basis: $h(t) = t^2(3 - 2t)$</span>
+          <span style="color: var(--ink-muted);">Patched 1D Lattice Across 3 Cells (drag nodes)</span>
+        </div>
+        <svg id="p2HermiteSvg" viewBox="0 0 680 222" style="width:100%; height:auto; display:block; touch-action:none;"></svg>
+      </div>
+
+      <p>
+        To wit, <a href="https://registry.khronos.org/OpenGL-Refpages/gl4/html/smoothstep.xhtml" target="_blank" rel="noopener">GLSL</a> and <a href="https://en.wikipedia.org/wiki/Smoothstep" target="_blank" rel="noopener">HLSL</a> both use this as their <code>smoothstep</code> function. Although somewhat arbitrary, this cubic polynomial is a natural choice here, having the lowest degree possible for expressing both types of concavity — upward and downward — and doing so equally with its single inflection point at the midpoint. For the second step, the example in the <a href="https://thebookofshaders.com/11/" target="_blank" rel="noopener">Book of Shaders</a> (credited to Morgan McGuire) uses <a href="https://en.wikipedia.org/wiki/Bilinear_interpolation#On_the_unit_square" target="_blank" rel="noopener">bilinear interpolation</a> to finish the job:
+      </p>
+
+      <pre class="code-block"><code>// Use the fractional parts to interpolate
+vec2 UV = floor(SCALE * UV);
+vec2 fractPart = fract(SCALE * UV);
+
+vec2 cbc = smoothstep(0.0, 1.0, fractPart);
+
+// Random values at lattice points
+float r00 = rand(UV); // Bottom-left
+float r10 = rand(UV + vec2(1.0, 0.0)); // Bottom-right
+float r01 = rand(UV + vec2(0.0, 1.0)); // Top-left
+float r11 = rand(UV + vec2(1.0, 1.0)); // Top-right
+
+// Bilinear interpolation
+float a00 = r00;
+float a10 = r10 - r00;
+float a01 = r01 - r00;
+float a11 = r11 - r10 - r01 + r00;
+
+// Our final grayscale value
+float bilerp = a00 + a10 * cbc.x + a01 * cbc.y + a11 * cbc.x * cbc.y;
+
+fragColor = vec4(vec3(bilerp), 1.0);</code></pre>
+
+      <p>
+        Using bit interleaving with $\alpha=50{,}000$ and $\operatorname{SCALE}=10$, we obtain the following:
+      </p>
+
+      <div class="widget-box" id="p2Val10Widget">
+        <div class="widget-bar">
+          <div class="widget-controls">
+            <label class="widget-label" for="p2ValScale">
+              <span>SCALE</span>
+              <input id="p2ValScale" class="widget-range" style="width:72px;" type="range" min="4" max="120" step="1" value="10" />
+              <span id="p2ValScaleVal" class="widget-val" style="min-width:2.0em;">10</span>
+            </label>
+            <div class="ctrl-group">
+              <span class="ctrl-tag">Interp</span>
+              <div class="seg-group" id="p2ValInterpPills">
+                <button type="button" class="seg-btn active" data-interp="1">Smoothstep</button>
+                <button type="button" class="seg-btn" data-interp="0">Bilinear</button>
+              </div>
+            </div>
+          </div>
+          <label class="toggle-chip" id="p2ValGridChip" for="p2ValGridChk">
+            <input type="checkbox" id="p2ValGridChk" />
+            <span class="toggle-box" aria-hidden="true"></span>
+            <span>Lattice Grid</span>
+          </label>
+        </div>
+        <div class="shader-canvas-wrap">
+          <canvas id="p2CanvasVal10" width="1280" height="720"></canvas>
+        </div>
+      </div>
+
+      <p>
+        While it may be a bit blocky, we no longer have any sharp transitions between values, and so we could apply this to a 2D texture for (theoretically) more natural results than what we'd get with discrete noise. However, do note that at larger scales, say $\operatorname{SCALE}=300$, these subtleties can get lost in the noise, producing something strikingly similar to the discrete case:
+      </p>
+
+      <div class="widget-box" id="p2Val300Widget">
+        <div class="widget-bar">
+          <div class="widget-controls">
+            <label class="widget-label" for="p2Val300Scale">
+              <span>SCALE</span>
+              <input id="p2Val300Scale" class="widget-range" type="range" min="10" max="400" step="5" value="300" />
+              <span id="p2Val300ScaleVal" class="widget-val">300</span>
+            </label>
+          </div>
+          <span class="widget-hint">Drag curtain to compare</span>
+        </div>
+        <div class="shader-canvas-wrap pixelated split-pane" id="p2Val300SplitWrap">
+          <canvas id="p2CanvasVal300" width="1280" height="720"></canvas>
+          <span class="split-badge split-badge-left" id="p2Val300BadgeL">Value Noise</span>
+          <span class="split-badge split-badge-right" id="p2Val300BadgeR">Discrete Noise</span>
+          <div class="split-divider" id="p2Val300Divider" role="slider" tabindex="0"
+               aria-label="Comparison split between Value Noise and Discrete Noise"
+               aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"
+               style="left: 50%;">
+            <div class="split-handle" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="7 6 3 10 7 14"></polyline>
+                <polyline points="13 6 17 10 13 14"></polyline>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3 id="gradient-noise">Gradient Noise</h3>
+
+      <p>
+        Although we eschew any details here, we would be remiss not to mention <a href="https://en.wikipedia.org/wiki/Gradient_noise" target="_blank" rel="noopener">gradient noise</a>, a remedy for the "blockiness" produced by value noise. Instead of random values, it interpolates the <a href="https://en.wikipedia.org/wiki/Directional_derivative" target="_blank" rel="noopener">directional derivatives</a> of random gradient vectors; an example by Inigo Quilez using bilinear interpolation can be found <a href="https://thebookofshaders.com/edit.php#11/2d-gnoise.frag" target="_blank" rel="noopener">here</a>. As a quick example, to generate random 2D gradients, we use the Cantor pairing approach for the first coordinate and bit interleaving for the second. Setting our $\operatorname{SCALE}=10$, this is what we get:
+      </p>
+
+      <div class="widget-box" id="p2GradWidget">
+        <div class="widget-bar">
+          <div class="widget-controls">
+            <label class="widget-label" for="p2GradScale">
+              <span>SCALE</span>
+              <input id="p2GradScale" class="widget-range" type="range" min="4" max="80" step="1" value="10" />
+              <span id="p2GradScaleVal" class="widget-val">10</span>
+            </label>
+          </div>
+          <label class="toggle-chip" id="p2GradVecChip" for="p2GradVecChk">
+            <input type="checkbox" id="p2GradVecChk" />
+            <span class="toggle-box" aria-hidden="true"></span>
+            <span>Gradient Vectors</span>
+          </label>
+        </div>
+        <div class="shader-canvas-wrap split-pane" id="p2GradSplitWrap">
+          <canvas id="p2CanvasGrad" width="1280" height="720"></canvas>
+          <span class="split-badge split-badge-left" id="p2GradBadgeL">Gradient Noise</span>
+          <span class="split-badge split-badge-right" id="p2GradBadgeR">Value Noise</span>
+          <div class="split-divider" id="p2GradDivider" role="slider" tabindex="0"
+               aria-label="Comparison split between Gradient Noise and Value Noise"
+               aria-valuemin="0" aria-valuemax="100" aria-valuenow="68"
+               style="left: 68%;">
+            <div class="split-handle" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="7 6 3 10 7 14"></polyline>
+                <polyline points="13 6 17 10 13 14"></polyline>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p>
+        This certainly feels more organic than the value noise approach! One thing to keep in mind, however, is that this is an entirely different approach to generating noise, which is why it looks nothing like our value noise example despite using the same scale.
+      </p>
+
+      <h2 id="thats-a-wrap">That's A Wrap</h2>
+
+      <p>
+        Smooth noise is a vast topic, one I can hardly do justice to here. Perhaps I'll revisit it someday and give it the attention it deserves, but today is not that day. Regardless, value noise should more than suffice for our immediate purposes. In the next part of the series, I intend to explore <a href="https://en.wikipedia.org/wiki/Fractional_Brownian_motion" target="_blank" rel="noopener">fractional Brownian motion</a>, a generalization of Brownian motion that can produce truly fascinating, natural-looking effects. See you then!
+      </p>
+
+      <nav class="post-nav" aria-label="Blog post navigation">
+        <a href="/blog/shader-randomness/" class="post-nav-link">
+          <span class="post-nav-label">← Older Post</span>
+          <span class="post-nav-title">Shader Randomness: Part 1</span>
+        </a>
+        <a href="/blog/kernel-bug/" class="post-nav-link" style="text-align:right; align-items:flex-end;">
+          <span class="post-nav-label">Newer Post →</span>
+          <span class="post-nav-title">Finding a Bug in Closed-Source Shader Kernels</span>
+        </a>
+      </nav>
+    </article>
+  </main>
+
+  <footer id="contact" class="site-footer">
+    <div class="site-footer-inner">
+      <span>© Scott Kirila, Tokyo, Japan</span>
+      <div class="footer-links">
+        <a href="/blog/">Blog</a>
+        <a href="#contact" data-email-link="reveal" class="footer-icon-link"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m21 7-8.03 5.35a1.75 1.75 0 0 1-1.94 0L3 7"/></svg><span class="js-email-label">Email</span></a>
+        <a href="https://arxiv.org/search/math?searchtype=author&amp;query=Kirila,+S" target="_blank" rel="noopener" class="footer-icon-link"><svg viewBox="0 0 17.732 24.269" width="13" height="13" aria-hidden="true"><g><path d="M573.549,280.916l2.266,2.738,6.674-7.84c.353-.47.52-.717.353-1.117a1.218,1.218,0,0,0-1.061-.748h0a.953.953,0,0,0-.712.262Z" transform="translate(-566.984 -271.548)" fill="#bdb9b4"/><path d="M579.525,282.225l-10.606-10.174a1.413,1.413,0,0,0-.834-.5,1.09,1.09,0,0,0-1.027.66c-.167.4-.047.681.319,1.206l8.44,10.242h0l-6.282,7.716a1.336,1.336,0,0,0-.323,1.3,1.114,1.114,0,0,0,1.04.69A.992.992,0,0,0,571,293l8.519-7.92A1.924,1.924,0,0,0,579.525,282.225Z" transform="translate(-566.984 -271.548)" fill="#b31b1b"/><path d="M584.32,293.912l-8.525-10.275,0,0L573.53,280.9l-1.389,1.254a2.063,2.063,0,0,0,0,2.965l10.812,10.419a.925.925,0,0,0,.742.282,1.039,1.039,0,0,0,.953-.667A1.261,1.261,0,0,0,584.32,293.912Z" transform="translate(-566.984 -271.548)" fill="#bdb9b4"/></g></svg><span>arXiv</span></a>
+        <a href="https://scholar.google.com/citations?user=3XRdCGQAAAAJ&amp;hl=en" target="_blank" rel="noopener" class="footer-icon-link"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M12 3 1 9l11 6 9-4.91V17h2V9L12 3zm0 13.73L5 12.9v3.6c0 2.04 3.13 3.5 7 3.5s7-1.46 7-3.5v-3.6l-7 3.83z"/></svg><span>Scholar</span></a>
+        <a href="https://orcid.org/0000-0003-4379-1458" target="_blank" rel="noopener" class="footer-icon-link"><svg viewBox="0 0 256 256" width="13" height="13" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M128 0C57.3 0 0 57.3 0 128s57.3 128 128 128 128-57.3 128-128S198.7 0 128 0zM86.3 186.2H70.9V79.1h15.4v107.1zM78.6 67.3c-5.7 0-10.1-4.5-10.1-10.1 0-5.6 4.4-10.1 10.1-10.1s10.1 4.5 10.1 10.1c0 5.6-4.4 10.1-10.1 10.1zm122.1 65.5c0 33.7-22.4 53.4-56.8 53.4h-36.7V79.1h36.7c34.9 0 56.8 19.7 56.8 53.7zm-15.7 0c0-25.2-15.7-39.6-41.7-39.6h-20.7v79.2h20.7c26.2 0 41.7-14.5 41.7-39.6z"/></svg><span>ORCID</span></a>
+        <a href="https://github.com/scott-kirila" target="_blank" rel="noopener" class="footer-icon-link"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg><span>GitHub</span></a>
+        <a href="https://www.linkedin.com/in/scottkirila/" target="_blank" rel="noopener" class="footer-icon-link"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg><span>LinkedIn</span></a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
