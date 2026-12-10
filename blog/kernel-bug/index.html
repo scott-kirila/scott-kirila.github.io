@@ -124,7 +124,7 @@
       </p>
 
       <p>
-        To see precisely where CPU and MPS parted ways, we can compare a single forward and backward pass across both backends with identical weights, the same input batch, a fixed random seed, and dropout disabled. Surprisingly, the forward pass on MPS matched the CPU to six decimal places, and in backpropagation even the gradient of the output layer’s weight matrix agreed. Upstream of the output layer, however, every gradient tensor was off by roughly $1500\%$ and pointed in a nearly orthogonal direction to the true gradient.
+        To see precisely where CPU and MPS parted ways, we can compare a single forward and backward pass across both backends with identical weights, the same input batch, a fixed random seed, and dropout disabled. Surprisingly, the forward pass on MPS matched the CPU to six decimal places, and in backpropagation even the gradient of the output layer’s weight matrix agreed. Upstream of the output layer, however, every gradient tensor was off by roughly an order of magnitude and pointed in a nearly orthogonal direction to the true gradient.
       </p>
 
       <p>
@@ -140,7 +140,7 @@
       <h3 id="ruling-out-pytorch">Ruling Out PyTorch</h3>
 
       <p>
-        At this point, I fully expected to find a bug in PyTorch’s MPS backend wrapper. Testing the same multiplication across four consecutive PyTorch releases (from 2.9 through 2.13), however, produced <em>bit-for-bit identical</em> wrong outputs on MPS. Getting the exact same erroneous floats across four major releases doesn’t happen by coincidence, and it strongly suggested that the defect lived a layer deeper inside Apple’s Metal Performance Shaders framework, which supplies the underlying matrix multiplication kernels.
+        At this point, I fully expected to find a bug in PyTorch’s MPS backend wrapper. Testing the same multiplication across five consecutive PyTorch releases (from 2.9 through 2.13), however, produced <em>bit-for-bit identical</em> wrong outputs on MPS. Getting the exact same erroneous floats across five major releases doesn’t happen by coincidence, and it strongly suggested that the defect lived a layer deeper inside Apple’s Metal Performance Shaders framework, which supplies the underlying matrix multiplication kernels.
       </p>
 
       <p>
@@ -228,15 +228,15 @@
           <tbody>
             <tr>
               <td>25 × 25</td>
-              <td class="num">32768</td>
-              <td class="num">1024</td>
+              <td class="num">32,768</td>
+              <td class="num">1,024</td>
               <td class="num">32</td>
               <td class="num">0</td>
               <td class="num">0</td>
             </tr>
             <tr>
               <td>25 × 25</td>
-              <td class="num">40000</td>
+              <td class="num">40,000</td>
               <td class="num">834</td>
               <td class="num">48</td>
               <td class="num">32</td>
@@ -244,15 +244,15 @@
             </tr>
             <tr>
               <td>25 × 25</td>
-              <td class="num">50000</td>
-              <td class="num">1042</td>
+              <td class="num">50,000</td>
+              <td class="num">1,042</td>
               <td class="num">48</td>
               <td class="num">16</td>
               <td class="num">16</td>
             </tr>
             <tr>
               <td>64 × 64</td>
-              <td class="num">50000</td>
+              <td class="num">50,000</td>
               <td class="num">125</td>
               <td class="num">400</td>
               <td class="num">0</td>
@@ -260,17 +260,17 @@
             </tr>
             <tr>
               <td>128 × 128</td>
-              <td class="num">50000</td>
+              <td class="num">50,000</td>
               <td class="num">32</td>
-              <td class="num">1568</td>
+              <td class="num">1,568</td>
               <td class="num">176</td>
               <td class="num">176</td>
             </tr>
             <tr>
               <td>256 × 768</td>
-              <td class="num">50257</td>
+              <td class="num">50,257</td>
               <td class="num">4</td>
-              <td class="num">12576</td>
+              <td class="num">12,576</td>
               <td class="num">47</td>
               <td class="num">47</td>
             </tr>
@@ -306,26 +306,26 @@
           </thead>
           <tbody>
             <tr>
-              <td class="num">32766</td>
-              <td>1024 × 32 = 32768</td>
+              <td class="num">32,766</td>
+              <td>1,024 × 32 = 32,768</td>
               <td class="num">2</td>
               <td>correct</td>
             </tr>
             <tr class="highlight-row">
-              <td class="num">32767</td>
-              <td>1024 × 32 = 32768</td>
+              <td class="num">32,767</td>
+              <td>1,024 × 32 = 32,768</td>
               <td class="num">1</td>
               <td><strong>wrong by 1 term</strong></td>
             </tr>
             <tr>
-              <td class="num">32768</td>
-              <td>1024 × 32 = 32768</td>
+              <td class="num">32,768</td>
+              <td>1,024 × 32 = 32,768</td>
               <td class="num">0</td>
               <td>correct (nothing to clip)</td>
             </tr>
             <tr class="highlight-row">
-              <td class="num">32769</td>
-              <td>1025 × 32 = 32800</td>
+              <td class="num">32,769</td>
+              <td>1,025 × 32 = 32,800</td>
               <td class="num">31</td>
               <td><strong>wrong by 31 terms</strong></td>
             </tr>
