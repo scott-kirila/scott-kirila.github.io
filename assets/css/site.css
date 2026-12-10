@@ -845,7 +845,7 @@ a:hover {
   max-width: var(--max-distill);
   min-width: 0;
   margin: 0 auto;
-  padding: 48px 28px 96px;
+  padding: 48px 28px 64px;
 }
 
 .ed-section {
@@ -1965,7 +1965,7 @@ table.data-table tr.highlight-row {
   max-width: 760px;
   min-width: 0;
   margin: 0 auto;
-  padding: 48px 28px 96px;
+  padding: 48px 28px 64px;
 }
 
 .distill-header,
@@ -2018,7 +2018,7 @@ table.data-table tr.highlight-row {
   .container,
   .container-wide,
   .container-blog {
-    padding: 32px 16px 72px;
+    padding: 32px 16px 52px;
   }
   .distill-byline .byline-list li.nowrap {
     white-space: normal;
@@ -2490,8 +2490,8 @@ pre.code-block .cm {
 .site-footer {
   background: var(--paper);
   border-top: 1px solid var(--border);
-  padding: 30px 28px 36px;
-  margin-top: 64px;
+  padding: 24px 28px 28px;
+  margin-top: 0;
   color: var(--ink-faint);
   font-size: 0.84rem;
 }
@@ -3446,7 +3446,7 @@ pre.code-block .cm {
 .bento-main {
   max-width: var(--max-home);
   margin: 0 auto;
-  padding: 10px 24px 88px;
+  padding: 10px 24px 56px;
 }
 
 .bento-section-header {
@@ -4125,7 +4125,7 @@ pre.code-block .cm {
     grid-column: span 12;
   }
   .bento-main {
-    padding: 6px 16px 72px;
+    padding: 6px 16px 48px;
   }
   .bento-card {
     padding: 18px;
