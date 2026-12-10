@@ -2500,8 +2500,9 @@ pre.code-block .cm {
   max-width: var(--max-distill);
   margin: 0 auto;
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
+  text-align: center;
   flex-wrap: wrap;
   gap: 14px;
 }
@@ -3871,11 +3872,25 @@ pre.code-block .cm {
   margin-bottom: 4px;
 }
 
+.pub-bento-authors {
+  font-size: 0.81rem;
+  color: var(--ink-muted);
+  line-height: 1.45;
+  margin-bottom: 2px;
+}
+
+.pub-bento-venue {
+  font-size: 0.80rem;
+  color: var(--ink-faint);
+  line-height: 1.45;
+  margin-bottom: 4px;
+}
+
 .pub-bento-summary {
   font-size: 0.82rem;
   line-height: 1.54;
   color: var(--ink-faint);
-  margin: 6px 0 0;
+  margin: 7px 0 0;
 }
 
 .pub-actions {
