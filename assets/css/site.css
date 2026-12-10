@@ -2058,10 +2058,10 @@ table.data-table tr.highlight-row {
 }
 
 pre.code-block {
-  background: #070a12;
-  color: #e2e8f0;
-  border: 1px solid rgba(203, 213, 225, 0.15);
-  border-radius: 6px;
+  background: #0d0d12;
+  color: #e4e4ec;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
   padding: 16px 18px;
   overflow-x: auto;
   font-family: var(--mono);
@@ -2069,6 +2069,10 @@ pre.code-block {
   line-height: 1.58;
   margin: 18px 0 24px;
   tab-size: 4;
+}
+
+pre.code-block .cm {
+  color: #8496b0;
 }
 
 /* Interactive Blog Widgets (SVG + Live WebGL2 / Canvas Shaders) */
