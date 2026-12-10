@@ -400,6 +400,12 @@
         I’ve filed a report with Apple (<code>FB24518264</code>) including the standalone reproducer and the LLVM IR excerpt comparing the two tile-copy call sites. Since writing the original version of this post, I also submitted a small PyTorch pull request (<a href="https://github.com/pytorch/pytorch/pull/195012" target="_blank" rel="noopener">PR #195012</a>) extending the existing Metal fallback to batched matrix multiplications while tightening the cutoff to $K \ge 32{,}767$, though it hasn’t seen much movement so far. Until a fix lands upstream, if you find yourself training a model with a large vocabulary on an M1 or M2 Mac and the loss suddenly diverges without a single <code>NaN</code> in sight, your training loop is probably fine; it may just be running into a missing subtraction a few layers down the stack.
       </p>
 
+      <blockquote>
+        <p>
+          <strong><em>Update (December 2026):</em></strong> <em>This $K = 32{,}767$ Apple Silicon MPS bug and <a href="https://github.com/pytorch/pytorch/pull/195012" target="_blank" rel="noopener">PR #195012</a> were subsequently flagged and cited in Table 7 of Yi, Zhao, Zhou, and Guo’s paper <a href="https://arxiv.org/abs/2612.11567" target="_blank" rel="noopener">Armil: Verifiable Recursive Self-Improvement of AI Infrastructure</a> (<code>arXiv:2612.11567</code>), which also notes that the underlying kernel bug is absent on macOS 27.</em>
+        </p>
+      </blockquote>
+
       <nav class="post-nav" aria-label="Blog post navigation">
         <a href="/blog/shader-randomness-2/" class="post-nav-link">
           <span class="post-nav-label">← Older Post</span>
