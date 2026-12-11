@@ -6,7 +6,7 @@
   if (links.length) {
     const K = 0x5a;
     const S = [55, 59, 51, 54, 46, 53, 96];
-    const A = [41, 57, 53, 46, 46, 116, 49, 51, 40, 51, 54, 59, 26, 61, 55, 59, 51, 54, 116, 57, 53, 55];
+    const A = [41, 57, 53, 46, 46, 119, 49, 51, 40, 51, 54, 59, 26, 42, 55, 116, 55, 63];
     const dec = arr => arr.map(b => String.fromCharCode(b ^ K)).join("");
 
     let hydrated = false;
