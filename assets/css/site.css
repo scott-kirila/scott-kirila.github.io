@@ -363,10 +363,22 @@ a:hover {
 
 .nav-icon-link[data-tooltip]:hover::after,
 .nav-icon-link[data-tooltip]:focus-visible::after,
+.nav-icon-link.is-copied[data-tooltip]::after,
 .theme-toggle-btn[data-tooltip]:hover::after,
 .theme-toggle-btn[data-tooltip]:focus-visible::after {
   opacity: 1;
   transform: translateY(0);
+}
+
+.nav-icon-link.is-copied[data-tooltip]::after {
+  display: block;
+  border-color: rgba(74, 222, 157, 0.45);
+  color: var(--emerald);
+}
+
+:root[data-theme="light"] .nav-icon-link.is-copied[data-tooltip]::after {
+  border-color: rgba(16, 128, 84, 0.35);
+  color: #0e7a4e;
 }
 
 .nav-icon-link:hover,
@@ -389,7 +401,7 @@ a:hover {
 }
 
 @media (hover: none), (max-width: 780px) {
-  .nav-icon-link[data-tooltip]::after,
+  .nav-icon-link:not(.is-copied)[data-tooltip]::after,
   .theme-toggle-btn[data-tooltip]::after {
     display: none;
   }

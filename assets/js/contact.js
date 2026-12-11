@@ -1,44 +1,55 @@
-/* 1. Hydrates contact links only on explicit click so static, idle-DOM, and hover scrapers see zero email strings.
+/* 1. Click-to-copy email button: decodes address only on explicit click so static, idle-DOM, and hover scrapers see zero email strings.
    2. Wires up the unified dark/light theme toggle ([data-theme-toggle]).
    3. Drives subtle Bento card pointer glow (.glow-card) and the responsive winding chronological career path (.career-journey). */
 (() => {
   const links = document.querySelectorAll("[data-email-link]");
   if (links.length) {
     const K = 0x5a;
-    const S = [55, 59, 51, 54, 46, 53, 96];
     const A = [41, 57, 53, 46, 46, 119, 49, 51, 40, 51, 54, 59, 26, 42, 55, 116, 55, 63];
     const dec = arr => arr.map(b => String.fromCharCode(b ^ K)).join("");
 
-    let hydrated = false;
-    function hydrateAll() {
-      const scheme = dec(S);
-      const addr = dec(A);
-      if (!hydrated) {
-        hydrated = true;
-        links.forEach(el => {
-          el.setAttribute("href", scheme + addr);
-          const mode = el.getAttribute("data-email-link");
-          if (mode === "reveal") {
-            const lbl = el.querySelector(".js-email-label") || el;
-            lbl.textContent = addr;
-          } else if (mode === "nav") {
-            el.setAttribute("data-tooltip", addr);
-            el.setAttribute("aria-label", "Email: " + addr);
-          }
-        });
+    async function copyText(text) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (_) {}
       }
-      return scheme + addr;
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+      } catch (_) {
+        return false;
+      }
     }
 
     links.forEach(el => {
-      el.addEventListener("click", e => {
-        if (hydrated) return;
+      let resetTimer = null;
+      const defaultTip = el.getAttribute("data-tooltip") || "Copy email";
+      const defaultAria = el.getAttribute("aria-label") || "Copy email address";
+      el.addEventListener("click", async e => {
         e.preventDefault();
         if (e.isTrusted === false) return;
-        const mailto = hydrateAll();
-        if (el.getAttribute("data-email-link") === "nav") {
-          window.location.href = mailto;
-        }
+        const addr = dec(A);
+        const copied = await copyText(addr);
+        const msg = copied ? `Copied ${addr} ✓` : addr;
+        el.setAttribute("data-tooltip", msg);
+        el.setAttribute("aria-label", msg);
+        el.classList.add("is-copied");
+        if (resetTimer) clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => {
+          el.classList.remove("is-copied");
+          el.setAttribute("data-tooltip", defaultTip);
+          el.setAttribute("aria-label", defaultAria);
+        }, 2600);
       });
     });
   }
