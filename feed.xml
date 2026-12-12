@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Scott Kirila — Writing &amp; Notes</title>
+    <link>https://scott-kirila.github.io/</link>
+    <description>Papers, Lean 4 formalizations in analytic number theory, and technical notes by Scott Kirila.</description>
+    <language>en-us</language>
+    <atom:link href="https://scott-kirila.github.io/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Formalizing Discrete Moments of ζ'(ρ) in Lean 4</title>
+      <link>https://scott-kirila.github.io/writing/mathematika-2020-lean4/</link>
+      <guid isPermaLink="true">https://scott-kirila.github.io/writing/mathematika-2020-lean4/</guid>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+      <description>A 25,223-line, 395-theorem Lean 4 formalization of An Upper Bound for Discrete Moments of the Derivative of the Riemann Zeta-Function (Mathematika, 2020), including all classical analytic number theory prerequisites.</description>
+    </item>
+    <item>
+      <title>Finding a Bug in Closed-Source Shader Kernels</title>
+      <link>https://scott-kirila.github.io/blog/kernel-bug/</link>
+      <guid isPermaLink="true">https://scott-kirila.github.io/blog/kernel-bug/</guid>
+      <pubDate>Wed, 26 Aug 2026 00:00:00 GMT</pubDate>
+      <description>Tracing a diverging PyTorch MPS language-model training run on Apple Silicon M2 down to a missing K - k bounds subtraction in Apple's closed-source Metal matrix multiplication kernel for K &gt;= 32,767.</description>
+    </item>
+    <item>
+      <title>Shader Randomness: Part 2</title>
+      <link>https://scott-kirila.github.io/blog/shader-randomness-2/</link>
+      <guid isPermaLink="true">https://scott-kirila.github.io/blog/shader-randomness-2/</guid>
+      <pubDate>Sun, 12 Oct 2025 00:00:00 GMT</pubDate>
+      <description>Putting fract(alpha * sin(n)) into practice in GLSL shaders: single-precision float limits on alpha, 1D-to-2D mappings (linear, Cantor pairing, Z-order bit interleaving), value noise, and gradient noise.</description>
+    </item>
+    <item>
+      <title>Shader Randomness: Part 1</title>
+      <link>https://scott-kirila.github.io/blog/shader-randomness/</link>
+      <guid isPermaLink="true">https://scott-kirila.github.io/blog/shader-randomness/</guid>
+      <pubDate>Wed, 24 Sep 2025 00:00:00 GMT</pubDate>
+      <description>A mathematical proof of why the classic ShaderToy PRNG fract(alpha * sin(n)) converges to a uniform distribution as alpha grows, using Weyl equidistribution, the arcsine distribution, and improper Riemann sums.</description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://scott-kirila.github.io/sitemap.xml
