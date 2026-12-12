@@ -361,8 +361,8 @@ a:hover {
   z-index: 70;
 }
 
-.nav-icon-link[data-tooltip]:hover::after,
-.nav-icon-link[data-tooltip]:focus-visible::after,
+.nav-icon-link[data-tooltip]:not(.suppress-tip):hover::after,
+.nav-icon-link[data-tooltip]:not(.suppress-tip):focus-visible::after,
 .nav-icon-link.is-copied[data-tooltip]::after,
 .theme-toggle-btn[data-tooltip]:hover::after,
 .theme-toggle-btn[data-tooltip]:focus-visible::after {

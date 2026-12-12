@@ -33,23 +33,33 @@
 
     links.forEach(el => {
       let resetTimer = null;
+      let restoreTipTimer = null;
       const defaultTip = el.getAttribute("data-tooltip") || "Copy email";
       const defaultAria = el.getAttribute("aria-label") || "Copy email address";
+      el.addEventListener("pointerleave", () => {
+        el.classList.remove("suppress-tip");
+      });
       el.addEventListener("click", async e => {
         e.preventDefault();
         if (e.isTrusted === false) return;
+        el.blur();
         const addr = dec(A);
         const copied = await copyText(addr);
         const msg = copied ? `Copied ${addr} ✓` : addr;
+        if (resetTimer) clearTimeout(resetTimer);
+        if (restoreTipTimer) clearTimeout(restoreTipTimer);
+        el.classList.remove("suppress-tip");
         el.setAttribute("data-tooltip", msg);
         el.setAttribute("aria-label", msg);
         el.classList.add("is-copied");
-        if (resetTimer) clearTimeout(resetTimer);
         resetTimer = setTimeout(() => {
+          el.classList.add("suppress-tip");
           el.classList.remove("is-copied");
-          el.setAttribute("data-tooltip", defaultTip);
-          el.setAttribute("aria-label", defaultAria);
-        }, 2600);
+          restoreTipTimer = setTimeout(() => {
+            el.setAttribute("data-tooltip", defaultTip);
+            el.setAttribute("aria-label", defaultAria);
+          }, 180);
+        }, 2400);
       });
     });
   }
